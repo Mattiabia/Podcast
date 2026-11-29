@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#efebe5">
 <title>Podcast</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#efebe5; --card:#f8f6f2; --ink:#2f2c29; --muted:#8a837b; --line:#ddd6cc;
@@ -316,6 +319,7 @@ $("#seek").oninput=()=>{seeking=true;$("#cur").textContent=fmt($("#seek").value/
 $("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.duration;seeking=false};
 
 /* ---------- avvio ---------- */
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})} // serve per installarla come app
 render();
 if(current)play(current,false);
 refreshAll(false);

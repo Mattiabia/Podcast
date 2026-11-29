@@ -1,0 +1,14 @@
+{
+  "name": "Podcast",
+  "short_name": "Podcast",
+  "start_url": "./podcast.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efebe5",
+  "theme_color": "#6f8370",
+  "lang": "it",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
