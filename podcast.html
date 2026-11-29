@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#efebe5">
+<title>Podcast</title>
+<style>
+:root{
+  --bg:#efebe5; --card:#f8f6f2; --ink:#2f2c29; --muted:#8a837b; --line:#ddd6cc;
+  --accent:#6f8370; --accent2:#b08c78; --soft:#e4ddd3;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1f1e1c;--card:#292725;--ink:#ebe6df;--muted:#9a938a;--line:#3a3734;--accent:#93a593;--accent2:#c3a291;--soft:#33302d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 10px;font-weight:600;letter-spacing:-.2px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{padding:8px 16px;max-width:760px;margin:0 auto}
+.status{color:var(--muted);font-size:13px;padding:6px 0}
+.ep{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ep img,.pc img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--soft)}
+.ep .b{flex:1;min-width:0}
+.ep .t{font-weight:600;font-size:15px}
+.ep .s{color:var(--muted);font-size:13px}
+.ep .d{color:var(--muted);font-size:13px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .m{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.bar{height:3px;background:var(--line);border-radius:2px;width:70px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.done{color:var(--accent)}
+.acts{display:flex;gap:6px;margin-left:auto}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.ib.pl{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:8px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.pc img{width:100%;height:auto;aspect-ratio:1}
+.pc .t{font-weight:600;font-size:14px;margin-top:8px}
+.pc .s{color:var(--muted);font-size:12px}
+.pc .err{color:var(--accent2);font-size:12px}
+.back{border:none;background:none;color:var(--accent);font-size:14px;padding:8px 0;cursor:pointer}
+.hero{display:flex;gap:14px;align-items:center;padding:6px 0 10px}
+.hero img{width:90px;height:90px;border-radius:10px;object-fit:cover}
+.hero h2{margin:0;font-size:18px}
+input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;margin-top:8px}
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px 14px;z-index:9;display:none}
+#player .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+#player img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+#pt{flex:1;min-width:0}
+#pt .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pt .s{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb{border:none;background:none;color:var(--ink);font-size:13px;cursor:pointer;padding:6px}
+#pp{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:18px;cursor:pointer}
+#seek{flex:1;accent-color:var(--accent)}
+.tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Podcast</h1>
+  <nav>
+    <button data-v="novita" class="on">Novità</button>
+    <button data-v="podcast">I miei podcast</button>
+    <button data-v="coda">Coda</button>
+    <button data-v="cerca">Cerca</button>
+  </nav>
+</header>
+<main id="main"></main>
+
+<div id="player">
+  <div class="row">
+    <img id="pimg" alt="">
+    <div id="pt"><div class="t" id="ptt"></div><div class="s" id="pts"></div></div>
+    <button class="cb" id="back15" title="Indietro 15 s">−15</button>
+    <button id="pp">▶</button>
+    <button class="cb" id="fwd30" title="Avanti 30 s">+30</button>
+    <button class="cb" id="spd">1×</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <span class="tm" id="cur">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <span class="tm" id="tot">0:00</span>
+  </div>
+</div>
+<audio id="au" preload="metadata"></audio>
+
+<script>
+/* ---------- podcast iniziali (dal tuo Spotify) ---------- */
+const DEFAULT_SUBS=[
+ {id:"fuoridaqui",title:"Fuori Da Qui",feed:"https://feeds.megaphone.fm/BCS7597999447"},
+ {id:"altriorienti",title:"Altri Orienti",feed:"https://feeds.megaphone.fm/BCS4111321912"},
+ {id:"democracy",title:"Democracy - Noi siamo politica",feed:"https://feeds.megaphone.fm/BCS5341846304"},
+ {id:"chiedilo",title:"Chiedilo alla Storia",feed:"https://d172q3toj7w1md.cloudfront.net/rss-xml-files/8fb9b8f2-590b-48f9-a566-a95b7950af68.xml"},
+ {id:"tintoria",title:"Tintoria",feed:"https://feeds.megaphone.fm/AMCS7780999547"},
+ {id:"dicono",title:"Dicono che è bello, al cinema",feed:"https://feeds.megaphone.fm/dicono-che-e-bello-a-venezia"},
+ {id:"quietplease",title:"Quiet please",feed:"https://feeds.megaphone.fm/LUU3832141113"},
+ {id:"lariserva",title:"La Riserva",feed:"https://feeds.megaphone.fm/LUU1910877392"},
+ {id:"incompetenti",title:"Incompetenti podcast",feed:"https://anchor.fm/s/15889900/podcast/rss"},
+ {id:"storyline",title:"Storyline",feed:"https://anchor.fm/s/f0356c68/podcast/rss"},
+ {id:"bazar",title:"Bazar Atomico",feed:"https://anchor.fm/s/dde6124c/podcast/rss"},
+ {id:"sveja",title:"Sveja",feed:"spreaker:5440527"},
+ {id:"fullfrontal",title:"Full Frontal",feed:"spreaker:6817594"},
+ {id:"kermode",title:"Kermode & Mayo's Take",feed:"https://feeds.megaphone.fm/kermodeandmayo"},
+ {id:"yc",title:"Y Combinator Startup Podcast",feed:"https://anchor.fm/s/8c1524bc/podcast/rss"}
+];
+const MAX_EPS=30;
+
+/* ---------- memoria locale ---------- */
+const store={
+  get(k,d){try{const v=localStorage.getItem("pod_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("pod_"+k,JSON.stringify(v))}catch(e){}}
+};
+let subs=store.get("subs",DEFAULT_SUBS);
+let prog=store.get("prog",{});     // epId -> {t,dur,done}
+let queue=store.get("queue",[]);   // episodi
+let cache=store.get("cache",{});   // podId -> {ts,title,img,eps,err}
+let speed=store.get("speed",1);
+let view="novita", detail=null, current=store.get("current",null);
+
+/* ---------- utilità ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=h=>{const d=new DOMParser().parseFromString(h||"","text/html");return (d.body.textContent||"").replace(/\s+/g," ").trim()};
+const fmt=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${m}:${String(x).padStart(2,"0")}`};
+const durTxt=s=>{if(!s)return"";const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
+const parseDur=v=>{if(!v)return 0;if(/^\d+$/.test(v))return +v;const p=v.split(":").map(Number);return p.reduce((a,b)=>a*60+b,0)};
+const dateTxt=ts=>{const d=new Date(ts),now=new Date(),diff=(now-d)/864e5;
+  if(diff<1&&d.getDate()===now.getDate())return"oggi";if(diff<2)return"ieri";
+  if(diff<7)return d.toLocaleDateString("it-IT",{weekday:"short"});
+  return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
+
+/* ---------- lettura feed ---------- */
+async function loadFeed(sub){
+  if(sub.feed.startsWith("spreaker:")){
+    const id=sub.feed.split(":")[1];
+    const [s,e]=await Promise.all([
+      fetch(`https://api.spreaker.com/v2/shows/${id}`).then(r=>r.json()),
+      fetch(`https://api.spreaker.com/v2/shows/${id}/episodes?limit=${MAX_EPS}&sorting=newest`).then(r=>r.json())]);
+    const show=s.response.show;
+    return {title:show.title,img:show.image_original_url||show.image_url,
+      eps:e.response.items.map(x=>({id:"spk"+x.episode_id,pod:sub.id,podTitle:show.title,title:x.title,
+        date:Date.parse(x.published_at.replace(" ","T")+"Z"),dur:Math.round(x.duration/1000),
+        url:x.playback_url,img:x.image_url||show.image_url,desc:""}))};
+  }
+  const r=await fetch(sub.feed); if(!r.ok)throw new Error("HTTP "+r.status);
+  const xml=new DOMParser().parseFromString(await r.text(),"text/xml");
+  const ch=xml.querySelector("channel"); if(!ch)throw new Error("feed non valido");
+  const tag=(el,n)=>el.getElementsByTagName(n)[0];
+  const title=tag(ch,"title")?.textContent?.trim()||sub.title;
+  const cimg=tag(ch,"itunes:image")?.getAttribute("href")||tag(ch,"image")?.getElementsByTagName("url")[0]?.textContent||"";
+  const pd=it=>Date.parse(tag(it,"pubDate")?.textContent||"")||0;
+  // alcuni feed sono in ordine cronologico crescente: ordino prima di tagliare
+  const items=[...ch.getElementsByTagName("item")].sort((a,b)=>pd(b)-pd(a)).slice(0,MAX_EPS);
+  const eps=items.map(it=>{
+    const enc=tag(it,"enclosure"); if(!enc)return null;
+    const guid=tag(it,"guid")?.textContent||enc.getAttribute("url");
+    return {id:sub.id+":"+guid.slice(-60),pod:sub.id,podTitle:title,
+      title:tag(it,"title")?.textContent?.trim()||"",date:Date.parse(tag(it,"pubDate")?.textContent||"")||0,
+      dur:parseDur(tag(it,"itunes:duration")?.textContent?.trim()),url:enc.getAttribute("url"),
+      img:tag(it,"itunes:image")?.getAttribute("href")||cimg,
+      desc:strip(tag(it,"description")?.textContent||tag(it,"itunes:summary")?.textContent).slice(0,220)};
+  }).filter(Boolean);
+  return {title,img:cimg,eps};
+}
+let loading=0;
+async function refreshAll(force){
+  const todo=subs.filter(s=>force||!cache[s.id]||Date.now()-cache[s.id].ts>30*60e3);
+  if(!todo.length)return;
+  loading=todo.length; render();
+  await Promise.all(todo.map(async s=>{
+    try{const r=await loadFeed(s);cache[s.id]={ts:Date.now(),...r,err:null}}
+    catch(e){cache[s.id]={...(cache[s.id]||{eps:[]}),ts:Date.now(),err:"Feed non leggibile ("+e.message+")"}}
+    loading--; store.set("cache",cache); render();
+  }));
+}
+
+/* ---------- viste ---------- */
+function epRow(e,showPod=true){
+  const p=prog[e.id]||{}; const dur=p.dur||e.dur;
+  let meta=`${dateTxt(e.date)} · ${durTxt(dur)}`;
+  if(p.done)meta+=` · <span class="done">✓ Terminato</span>`;
+  else if(p.t>10&&dur)meta+=` · ${durTxt(dur-p.t)} alla fine <span class="bar"><i style="width:${Math.min(100,p.t/dur*100)}%"></i></span>`;
+  const inQ=queue.some(q=>q.id===e.id);
+  return `<div class="ep"><img loading="lazy" src="${esc(e.img)}" alt="">
+   <div class="b"><div class="t">${esc(e.title)}</div>
+   ${showPod?`<div class="s">${esc(e.podTitle)}</div>`:""}
+   ${e.desc?`<div class="d">${esc(e.desc)}</div>`:""}
+   <div class="m">${meta}<span class="acts">
+     <button class="ib" data-a="done" data-id="${esc(e.id)}">${p.done?"Da ascoltare":"Fatto"}</button>
+     <button class="ib" data-a="q" data-id="${esc(e.id)}">${inQ?"− Coda":"+ Coda"}</button>
+     <button class="ib pl" data-a="play" data-id="${esc(e.id)}">▶</button></span></div></div></div>`;
+}
+const allEps=()=>subs.flatMap(s=>cache[s.id]?.eps||[]).sort((a,b)=>b.date-a.date);
+const findEp=id=>allEps().find(e=>e.id===id)||queue.find(e=>e.id===id)||(current&&current.id===id?current:null)||searchEps.find(e=>e.id===id);
+let searchRes=[],searchEps=[],searchQ="";
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view&&!detail));
+  const m=$("#main"); let h="";
+  const st=loading?`<div class="status">Aggiorno ${loading} podcast…</div>`:"";
+  if(detail){
+    const s=subs.find(x=>x.id===detail), c=cache[detail]||{eps:[]};
+    h=`<button class="back" data-a="back">← Indietro</button>
+      <div class="hero"><img src="${esc(c.img)}" alt=""><div><h2>${esc(c.title||s?.title)}</h2>
+      <div class="status">${c.eps.length} episodi recenti</div>
+      <button class="ib" data-a="unsub" data-id="${esc(detail)}">Rimuovi podcast</button></div></div>
+      ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
+      ${c.eps.map(e=>epRow(e,false)).join("")}`;
+  } else if(view==="novita"){
+    const eps=allEps().slice(0,80);
+    h=st+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
+      +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
+  } else if(view==="podcast"){
+    h=st+`<div class="grid">${subs.map(s=>{const c=cache[s.id]||{};
+      return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
+      <div class="t">${esc(c.title||s.title)}</div>
+      ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
+  } else if(view==="coda"){
+    h=queue.length?queue.map(e=>epRow(e)).join(""):`<div class="empty">La coda è vuota. Usa “+ Coda” su un episodio.</div>`;
+  } else if(view==="cerca"){
+    h=`<input type="search" id="q" placeholder="Cerca un podcast da aggiungere…" value="${esc(searchQ)}">
+      <div id="sr">${searchRes.map(r=>{const has=subs.some(s=>s.feed===r.feed);
+        return `<div class="ep"><img src="${esc(r.img)}" alt=""><div class="b"><div class="t">${esc(r.title)}</div>
+        <div class="s">${esc(r.author)}</div><div class="m"><span class="acts">
+        ${r.feed?`<button class="ib ${has?"":"pl"}" data-a="sub" data-feed="${esc(r.feed)}" data-title="${esc(r.title)}" ${has?"disabled":""}>${has?"Già seguito":"+ Segui"}</button>`:`<span>Nessun feed pubblico</span>`}
+        </span></div></div></div>`}).join("")}</div>`;
+  }
+  m.innerHTML=h;
+  const q=$("#q"); if(q){q.onkeydown=ev=>{if(ev.key==="Enter")doSearch(q.value)}; if(view==="cerca"&&!searchRes.length)q.focus()}
+}
+
+async function doSearch(term){
+  searchQ=term.trim(); if(!searchQ)return;
+  $("#sr").innerHTML=`<div class="status">Cerco…</div>`;
+  try{
+    const j=await (await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(searchQ)}&media=podcast&entity=podcast&country=IT&limit=15`)).json();
+    searchRes=j.results.map(x=>{let feed=x.feedUrl||"";const m=feed.match(/spreaker\.com\/show\/(\d+)/);if(m)feed="spreaker:"+m[1];
+      return {title:x.collectionName,author:x.artistName,feed,img:x.artworkUrl100}});
+  }catch(e){searchRes=[];$("#sr").innerHTML=`<div class="status">Ricerca non riuscita.</div>`;return}
+  render();
+}
+
+/* ---------- azioni ---------- */
+document.addEventListener("click",ev=>{
+  const nb=ev.target.closest("nav button"); if(nb){view=nb.dataset.v;detail=null;render();scrollTo(0,0);return}
+  const el=ev.target.closest("[data-a]"); if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(a==="play"){const e=findEp(id);if(e)play(e)}
+  else if(a==="q"){const i=queue.findIndex(q=>q.id===id);if(i>=0)queue.splice(i,1);else{const e=findEp(id);if(e)queue.push(e)}store.set("queue",queue);render()}
+  else if(a==="done"){const p=prog[id]||{};p.done=!p.done;if(!p.done)p.t=0;prog[id]=p;store.set("prog",prog);render()}
+  else if(a==="open"){detail=id;render();scrollTo(0,0)}
+  else if(a==="back"){detail=null;render()}
+  else if(a==="refresh"){refreshAll(true)}
+  else if(a==="unsub"){subs=subs.filter(s=>s.id!==id);delete cache[id];store.set("subs",subs);store.set("cache",cache);detail=null;view="podcast";render()}
+  else if(a==="sub"){const feed=el.dataset.feed;const s={id:"p"+Date.now(),title:el.dataset.title,feed};
+    subs.push(s);store.set("subs",subs);render();
+    loadFeed(s).then(r=>{cache[s.id]={ts:Date.now(),...r,err:null}}).catch(e=>{cache[s.id]={ts:Date.now(),eps:[],err:"Feed non leggibile dal browser"}})
+      .finally(()=>{store.set("cache",cache);render()})}
+});
+
+/* ---------- player ---------- */
+const au=$("#au");
+function play(e,autostart=true){
+  current=e; store.set("current",e);
+  $("#player").style.display="block";
+  $("#pimg").src=e.img||""; $("#ptt").textContent=e.title; $("#pts").textContent=e.podTitle;
+  if(au.dataset.id!==e.id){au.src=e.url;au.dataset.id=e.id;
+    const p=prog[e.id]; au.onloadedmetadata=()=>{if(p&&p.t&&!p.done)au.currentTime=p.t;au.playbackRate=speed};}
+  au.playbackRate=speed;
+  if(autostart)au.play().catch(()=>{});
+  if("mediaSession" in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:e.podTitle,artwork:e.img?[{src:e.img,sizes:"512x512"}]:[]});
+    navigator.mediaSession.setActionHandler("seekbackward",()=>skip(-15));
+    navigator.mediaSession.setActionHandler("seekforward",()=>skip(30));
+    navigator.mediaSession.setActionHandler("play",()=>au.play());
+    navigator.mediaSession.setActionHandler("pause",()=>au.pause());
+  }
+}
+const skip=s=>{au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+s))};
+$("#pp").onclick=()=>au.paused?au.play().catch(()=>{}):au.pause();
+$("#back15").onclick=()=>skip(-15);
+$("#fwd30").onclick=()=>skip(30);
+const SPEEDS=[1,1.25,1.5,1.75,2,0.8];
+$("#spd").textContent=speed+"×";
+$("#spd").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];au.playbackRate=speed;$("#spd").textContent=speed+"×";store.set("speed",speed)};
+au.onplay=()=>$("#pp").textContent="❚❚";
+au.onpause=()=>{$("#pp").textContent="▶";save();render()};
+let lastSave=0, seeking=false;
+function save(){if(!current||!au.duration)return;const p=prog[current.id]||{};p.t=au.currentTime;p.dur=au.duration;
+  if(au.duration-au.currentTime<30)p.done=true;prog[current.id]=p;store.set("prog",prog)}
+au.ontimeupdate=()=>{
+  if(!seeking&&au.duration){$("#seek").value=au.currentTime/au.duration*1000}
+  $("#cur").textContent=fmt(au.currentTime);$("#tot").textContent=fmt(au.duration);
+  if(Date.now()-lastSave>5000){lastSave=Date.now();save()}
+};
+au.onended=()=>{save();const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);
+  render();if(queue.length)play(queue[0])};
+$("#seek").oninput=()=>{seeking=true;$("#cur").textContent=fmt($("#seek").value/1000*(au.duration||0))};
+$("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.duration;seeking=false};
+
+/* ---------- avvio ---------- */
+render();
+if(current)play(current,false);
+refreshAll(false);
+</script>
+</body>
+</html>
