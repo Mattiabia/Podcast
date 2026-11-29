@@ -101,12 +101,21 @@ const DEFAULT_SUBS=[
  {id:"lariserva",title:"La Riserva",feed:"https://feeds.megaphone.fm/LUU1910877392"},
  {id:"incompetenti",title:"Incompetenti podcast",feed:"https://anchor.fm/s/15889900/podcast/rss"},
  {id:"storyline",title:"Storyline",feed:"https://anchor.fm/s/f0356c68/podcast/rss"},
- {id:"bazar",title:"Bazar Atomico",feed:"https://anchor.fm/s/dde6124c/podcast/rss"},
  {id:"sveja",title:"Sveja",feed:"spreaker:5440527"},
  {id:"fullfrontal",title:"Full Frontal",feed:"spreaker:6817594"},
- {id:"kermode",title:"Kermode & Mayo's Take",feed:"https://feeds.megaphone.fm/kermodeandmayo"},
- {id:"yc",title:"Y Combinator Startup Podcast",feed:"https://anchor.fm/s/8c1524bc/podcast/rss"}
+ /* geopolitica */
+ {id:"limes",title:"Limes - Il podcast di Geopolitica",feed:"https://feeds.megaphone.fm/AMCS5327056248"},
+ {id:"ottolina",title:"OttolinaTV",feed:"https://anchor.fm/s/d9ca5178/podcast/rss"},
+ {id:"globo",title:"Globo",feed:"https://feeds.megaphone.fm/IPS7485736463"},
+ {id:"ilmondo",title:"Il Mondo",feed:"spreaker:5773405"},
+ {id:"novalectio",title:"Nova Lectio - Storie di Geopolitica",feed:"https://feeds.megaphone.fm/NOVALECTIOSRL9666111267"},
+ {id:"globally",title:"Globally",feed:"https://feeds.megaphone.fm/ISM5684255413"},
+ /* altre serie di Simone Pieranni (concluse) */
+ {id:"altreglob",title:"Altre Globalizzazioni",feed:"https://feeds.megaphone.fm/BCS4901029272"},
+ {id:"schermi",title:"Schermi Pericolosi",feed:"https://feeds.megaphone.fm/BCS4732848248"},
+ {id:"taiwan",title:"Taiwan: perché?",feed:"https://feeds.megaphone.fm/BCS5586872125"}
 ];
+const SUBS_VER=2; // aumentare quando cambia l'elenco iniziale
 const MAX_EPS=30;
 
 /* ---------- memoria locale ---------- */
@@ -115,6 +124,10 @@ const store={
   set(k,v){try{localStorage.setItem("pod_"+k,JSON.stringify(v))}catch(e){}}
 };
 let subs=store.get("subs",DEFAULT_SUBS);
+if(store.get("subsVer",1)!==SUBS_VER){ // nuovo elenco iniziale: tengo i podcast aggiunti a mano
+  subs=[...DEFAULT_SUBS,...subs.filter(s=>/^p\d+$/.test(s.id)&&!DEFAULT_SUBS.some(d=>d.feed===s.feed))];
+  store.set("subs",subs); store.set("subsVer",SUBS_VER);
+}
 let prog=store.get("prog",{});     // epId -> {t,dur,done}
 let queue=store.get("queue",[]);   // episodi
 let cache=store.get("cache",{});   // podId -> {ts,title,img,eps,err}
