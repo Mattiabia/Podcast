@@ -1,0 +1,50 @@
+# Podcast – player personale di Mattia
+
+App web personale per ascoltare podcast (soprattutto italiani) fuori da Spotify.
+Online: https://mattiabia.github.io/Podcast/podcast.html (GitHub Pages, branch main, root)
+Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: italiano.
+
+## File
+- podcast.html – tutta l'app (HTML+CSS+JS in un file, nessuna dipendenza)
+- manifest.json, sw.js, icon-192.png, icon-512.png – per installarla come app (PWA).
+  sw.js è minimo: non mette nulla in cache.
+- README.md
+
+## Come funziona
+- Elenco podcast iniziale in DEFAULT_SUBS (id, title, feed). Se cambi l'elenco,
+  aumenta SUBS_VER: al primo avvio l'app sostituisce l'elenco salvato e tiene
+  solo i podcast aggiunti a mano dall'utente (id "p" + timestamp).
+- Feed RSS letti con fetch dal browser (servono i permessi CORS):
+  megaphone, anchor, cloudfront funzionano. Spreaker NO via RSS: si usa la sua API
+  (feed scritto come "spreaker:<show_id>" → api.spreaker.com/v2/shows/<id>/episodes).
+  Kermode (rss.pdrl.fm) non era leggibile.
+- Ricerca nuovi podcast: iTunes Search API (country=IT, media=podcast), che restituisce feedUrl.
+- Feed ordinati per data prima di tagliare a 30 episodi (alcuni feed sono in ordine crescente).
+- Dati utente in localStorage (chiavi "pod_*"): subs, prog (avanzamento), queue,
+  cache (30 min), speed, current. Restano nel singolo browser, nessuna sincronizzazione.
+- Viste: Novità, I miei podcast, Coda, Cerca. Player con −15/+30, velocità,
+  ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
+- Testo dei feed reso innocuo: descrizioni ripulite con DOMParser, tutto passato da esc().
+
+## Podcast attuali (SUBS_VER=2)
+Fuori da qui, Altri Orienti, Democracy, Chiedilo alla Storia, Tintoria,
+Dicono che è bello al cinema, Quiet please, La Riserva, Incompetenti, Storyline,
+Sveja, Full Frontal, Limes, OttolinaTV, Globo, Il Mondo, Nova Lectio, Globally,
+Altre Globalizzazioni, Schermi Pericolosi, Taiwan: perché?
+Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast in inglese).
+
+## Gusti di Mattia
+- Geopolitica, tipo Limes. Gli piace tutto ciò che fa Simone Pieranni. Segue OttolinaTV.
+- Non trovati con feed pubblico: ArteSettima Podcast Special, LeftTalk.
+- Palette tenue e desaturata (salvia #6f8370, crema #efebe5, terracotta #b08c78).
+
+## Come lavorare
+- Dopo ogni modifica: commit, push, poi controlla che la pubblicazione su GitHub
+  Pages (scheda Actions) sia andata a buon fine e che il sito online mostri la nuova versione.
+- Il 29/11/2026 una pubblicazione è rimasta bloccata in coda per ore e si è sbloccata
+  con un nuovo commit: se il sito non si aggiorna, controlla Actions.
+- Il dispositivo principale è un telefono Android con Chrome: progetta e prova pensando al mobile.
+- Se un'idea ha un problema, dimmelo chiaramente prima di farla.
+
+## Idee non ancora fatte
+Download per l'ascolto offline, sincronizzazione tra dispositivi, statistiche di ascolto.
