@@ -3,89 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#efebe5">
+<meta name="theme-color" content="#fff6e9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme:dark)">
 <title>Podcast</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#efebe5; --card:#f8f6f2; --ink:#2f2c29; --muted:#8a837b; --line:#ddd6cc;
-  --accent:#6f8370; --accent2:#b08c78; --soft:#e4ddd3; --on:#fff;
-  --blu:#3f647f; --terra:#9c5638; --sage:#55704f; --ocra:#80600f; --viola:#75566f; --sabbia:#6b645c; /* sezioni e stati */
+  --bg:#fff6e9; --card:#fff; --ink:#141414; --muted:#5c5650; --line:#e8dccb; --soft:#f1e6d6;
+  /* colori pieni, uguali in chiaro e scuro: sopra ci va sempre testo nero (--on). Mai usarli per il testo */
+  --blu:#6aa5ff; --arancio:#ff7a45; --verde:#2fd17f; --viola:#b98aff; --turchese:#3fd0d6; --giallo:#ffd233; --on:#111;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#1f1e1c;--card:#292725;--ink:#ebe6df;--muted:#9a938a;--line:#3a3734;--accent:#93a593;--accent2:#c3a291;--soft:#3a3733;--on:#1d1c1a;
-  --blu:#8fb0c9;--terra:#d99a7c;--sage:#9db79b;--ocra:#dcb765;--viola:#c3a3bd;--sabbia:#b3aa9e}
+  :root{--bg:#121212;--card:#202020;--ink:#fff;--muted:#b9b9b9;--line:#3a3a3a;--soft:#343434}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px}
-h1{font-size:20px;margin:0 0 10px;font-weight:600;letter-spacing:-.2px}
-nav{display:flex;gap:6px;overflow-x:auto}
-nav button{border:none;background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
-nav button.on{background:var(--accent);color:var(--on);font-weight:600}
-@media (max-width:430px){nav{gap:4px}nav button{padding:6px 8px;font-size:13px}} /* cinque schede in una riga */
-main{padding:8px 16px;max-width:760px;margin:0 auto}
-.status{color:var(--muted);font-size:13px;padding:6px 0}
-.ep,.card{background:var(--card);border-radius:16px;padding:12px;margin-top:12px}
-.ep{display:flex;gap:12px}
-.ep img,.pc img,.card img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft)}
-.ep .b,.card .b{flex:1;min-width:0}
-.ep .t,.card .t{font-weight:600;font-size:15px;overflow-wrap:anywhere}
-.ep .s,.card .s{color:var(--muted);font-size:13px}
-.ep .d,.card .d{color:var(--muted);font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ep .m{display:flex;margin-top:8px;font-size:12.5px;color:var(--muted)}
-.ep .acts{display:flex;gap:6px;margin-left:auto}
-.card,#player{--c:var(--viola)}
-.tema-mondo{--c:var(--blu)!important}.tema-cinema{--c:var(--terra)!important}.tema-sport{--c:var(--sage)!important}.tema-altro{--c:var(--sabbia)!important}
-.card .top{display:flex;gap:12px}
-.card .k{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);min-height:20px}
-.card .k b{color:var(--c);font-weight:600}
-.chip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;border-radius:10px;padding:2px 8px;white-space:nowrap}
-.chip svg{width:13px;height:13px}
-.chip.on{background:var(--c);color:var(--on)}.chip.ok{color:var(--sage)}.chip.coda{color:var(--ocra)}
-.bar{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--c)}
-.card .acts{display:flex;gap:8px;margin-top:12px}
-.pill,.tondo{border:none;height:44px;border-radius:22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;transition:transform .12s}
-.pill{flex:1;min-width:0;gap:8px;background:var(--c);color:var(--on);font-weight:600;font-size:14px}
-.tondo{width:44px;flex:none;background:var(--soft);color:var(--ink)}
-.tondo.q.on{background:var(--ocra);color:var(--on)}.tondo.done.on{background:var(--sage);color:var(--on)}
-.pill:active,.tondo:active{transform:scale(.94)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:160px}
+button{font:inherit;color:inherit;border:none;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px}
+h1{font-size:26px;margin:0 0 10px;font-weight:800;letter-spacing:-.6px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{background:var(--soft);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+nav button.on{background:var(--ink);color:var(--bg)}
+@media (max-width:430px){nav{gap:4px}nav button{padding:8px 8px;font-size:13px}} /* cinque schede in una riga */
+main{padding:4px 16px;max-width:760px;margin:0 auto}
+.status{color:var(--muted);font-size:13px;padding:8px 0}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+/* colore della sezione */
+.card,.hero,#player{--c:var(--viola)}
+.tema-mondo{--c:var(--blu)!important}.tema-cinema{--c:var(--arancio)!important}.tema-sport{--c:var(--verde)!important}.tema-altro{--c:var(--turchese)!important}
+/* schede */
+.ep,.card{background:var(--card);border-radius:18px;padding:12px;margin-top:12px}
+.ep img,.card img{border-radius:12px;object-fit:cover;flex:none;background:var(--soft)}
+.ep img{width:64px;height:64px}.card img{width:80px;height:80px}
+.ep{display:flex;gap:12px}
+.ep .b,.card .b{flex:1;min-width:0}
+.t{font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere;text-align:left}
+.s{color:var(--muted);font-size:13px;margin-top:2px}
+.d{color:var(--muted);font-size:13.5px;margin-top:8px}
+.ep .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .m{display:flex;margin-top:10px;font-size:13px;color:var(--muted)}
+.ep .acts{display:flex;gap:6px;margin-left:auto}
+.card .top{display:flex;gap:12px;align-items:center}
+.card .top[data-a]{cursor:pointer}
+.k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.k b{display:inline-block;background:var(--c);color:var(--on);font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+.card>.bar{margin-top:10px}
+.riga{display:flex;gap:8px;align-items:center;margin-top:8px}
+.riga .st{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.tondo{width:44px;height:44px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);transition:transform .12s}
+.tondo.play{width:52px;height:52px;background:var(--c);color:var(--on)}
+.tondo.play svg{width:26px;height:26px}
+.tondo.q.on{background:var(--giallo);color:var(--on)}.tondo.done.on{background:var(--verde);color:var(--on)}
+.tondo:active{transform:scale(.9)}
+/* episodio da riprendere, in grande */
+.hero{background:var(--c);color:var(--on);border-radius:22px;padding:14px;margin-top:8px}
+.hero .top{display:flex;gap:14px;align-items:center}
+.hero img{width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none;background:rgba(0,0,0,.15)}
+.hero .b{flex:1;min-width:0}
+.hero .t{font-size:20px;letter-spacing:-.3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero .s,.hero .k,.hero .st{color:var(--on)}.hero .k{font-weight:700}
+.hero .bar{background:rgba(0,0,0,.22);margin-bottom:5px}.hero .bar i{background:var(--on)}
+.hero .tondo{background:rgba(0,0,0,.14)}
+.hero .tondo.q.on,.hero .tondo.done.on{background:var(--on);color:#fff}
+.hero .tondo.play{background:var(--on);color:var(--c);width:60px;height:60px}
+/* episodi finiti */
 .card.fin{background:none;box-shadow:inset 0 0 0 1px var(--line)}
-.card.fin .top{opacity:.55}.card.fin .pill{background:var(--soft);color:var(--ink)}
+.card.fin .top{opacity:.5}.card.fin .play{background:var(--soft);color:var(--ink)}
 .card.sfuma{animation:sfondo .9s ease-out}.card.sfuma .top{animation:sfuma .9s ease-out}
 @keyframes sfuma{from{opacity:1}}@keyframes sfondo{from{background:var(--card)}}
 @media (prefers-reduced-motion:reduce){.card,.card *{animation:none!important;transition:none!important}}
-.ib{border:none;background:var(--soft);color:var(--ink);border-radius:18px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
-.ib.pl{background:var(--accent);color:var(--on)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:8px}
-.sec{font-size:17px;font-weight:600;margin:28px 0 0;display:flex;align-items:center;gap:8px}
-.sec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--accent))}
-.sec.primo{margin-top:8px}
-.pc{background:var(--card);border-radius:16px;padding:10px;cursor:pointer}
-.pc img{width:100%;height:auto;aspect-ratio:1}
-.pc .t{font-weight:600;font-size:14px;margin-top:8px}
-.pc .s{color:var(--muted);font-size:12px}
-.pc .err{color:var(--accent2);font-size:12px}
-.back{border:none;background:none;color:var(--accent);font-size:14px;padding:8px 0;cursor:pointer}
-.hero{display:flex;gap:14px;align-items:center;padding:6px 0 10px}
-.hero img{width:90px;height:90px;border-radius:10px;object-fit:cover}
-.hero h2{margin:0;font-size:18px}
-input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;margin-top:8px}
-#player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:12px 14px 14px;z-index:9;display:none}
+.ib{background:var(--soft);border-radius:20px;padding:10px 14px;font-size:13px;font-weight:700}
+.ib.pl{background:var(--verde);color:var(--on)}
+/* I miei podcast */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:12px}
+.sec{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:28px 0 0;display:flex;align-items:center;gap:10px}
+.sec::before{content:"";width:16px;height:16px;border-radius:5px;background:var(--c,var(--giallo))}
+.sec.primo{margin-top:10px}
+.pc{background:var(--card);border-radius:18px;padding:10px;cursor:pointer}
+.pc img{width:100%;height:auto;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--soft)}
+.pc .t{font-size:14.5px;margin-top:8px}
+.pc .s,.pc .err{font-size:12px;color:var(--muted)}
+.back{font-weight:700;font-size:14px;padding:10px 0}
+.testa{display:flex;gap:14px;align-items:center;padding:6px 0 10px}
+.testa img{width:104px;height:104px;border-radius:14px;object-fit:cover}
+.testa h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.3px}
+input[type=search]{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin-top:8px}
+/* player */
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.25);padding:12px 14px 14px;z-index:9;display:none}
 #player .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
-#player img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+#player img{width:48px;height:48px;border-radius:10px;object-fit:cover}
 #pt{flex:1;min-width:0}
-#pt .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pt .s{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cb{border:none;background:none;color:var(--ink);font-size:13px;cursor:pointer;padding:6px}
-#pp{width:48px;height:48px;border-radius:50%;background:var(--c);color:var(--on);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#pt .t,#pt .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pt .t{font-size:14px}#pt .s{font-size:12px;margin:0}
+.cb{font-size:14px;font-weight:700;padding:8px 5px}
+#pp{width:52px;height:52px;border-radius:50%;flex:none;background:var(--c);color:var(--on);display:flex;align-items:center;justify-content:center}
+#pp svg{width:26px;height:26px}
 #seek{flex:1;accent-color:var(--c)}
 .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
-.empty{color:var(--muted);padding:30px 0;text-align:center}
 </style>
 </head>
 <body>
@@ -198,6 +217,7 @@ navigator.storage?.persist?.().catch(()=>{}); // chiede a Chrome di non cancella
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const strip=h=>{const d=new DOMParser().parseFromString(h||"","text/html");return (d.body.textContent||"").replace(/\s+/g," ").trim()};
+const taglia=(h,n)=>{const t=strip(h);return t.length>n?t.slice(0,n).replace(/\s+\S*$/,"")+"…":t}; // testo pulito, senza parole a metà
 const fmt=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${m}:${String(x).padStart(2,"0")}`};
 const durTxt=s=>{if(!s)return"";const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
 const parseDur=v=>{if(!v)return 0;if(/^\d+$/.test(v))return +v;const p=v.split(":").map(Number);return p.reduce((a,b)=>a*60+b,0)};
@@ -214,7 +234,7 @@ async function loadFeed(sub){
       fetch(`https://api.spreaker.com/v2/shows/${id}`).then(r=>r.json()),
       fetch(`https://api.spreaker.com/v2/shows/${id}/episodes?limit=${MAX_EPS}&sorting=newest`).then(r=>r.json())]);
     const show=s.response.show;
-    return {title:show.title,img:show.image_original_url||show.image_url,lang:show.language||"",desc:strip(show.description).slice(0,220),
+    return {title:show.title,img:show.image_original_url||show.image_url,lang:show.language||"",desc:taglia(show.description,220),
       eps:e.response.items.map(x=>({id:"spk"+x.episode_id,pod:sub.id,podTitle:show.title,title:x.title,
         date:Date.parse(x.published_at.replace(" ","T")+"Z"),dur:Math.round(x.duration/1000),
         url:x.playback_url,img:x.image_url||show.image_url,desc:""}))};
@@ -235,9 +255,9 @@ async function loadFeed(sub){
       title:tag(it,"title")?.textContent?.trim()||"",date:Date.parse(tag(it,"pubDate")?.textContent||"")||0,
       dur:parseDur(tag(it,"itunes:duration")?.textContent?.trim()),url:enc.getAttribute("url"),
       img:tag(it,"itunes:image")?.getAttribute("href")||cimg,
-      desc:strip(tag(it,"description")?.textContent||tag(it,"itunes:summary")?.textContent).slice(0,220)};
+      desc:taglia(tag(it,"description")?.textContent||tag(it,"itunes:summary")?.textContent,400)};
   }).filter(Boolean);
-  return {title,img:cimg,eps,lang:tag(ch,"language")?.textContent?.trim()||"",desc:strip(tag(ch,"description")?.textContent).slice(0,220)};
+  return {title,img:cimg,eps,lang:tag(ch,"language")?.textContent?.trim()||"",desc:taglia(tag(ch,"description")?.textContent,220)};
 }
 let loading=0;
 async function refreshAll(force){
@@ -291,22 +311,35 @@ async function updateSugg(){
 }
 
 /* ---------- viste ---------- */
-function epRow(e,showPod=true){
-  const p=prog[e.id]||{}, dur=p.dur||e.dur, resta=durTxt(dur-(p.t||0));
-  const suona=!au.paused&&current?.id===e.id, iniziato=!p.done&&p.t>10&&dur, inQ=queue.some(q=>q.id===e.id);
-  const [ic,testo]=suona?["pausa","Pausa"]:p.done?["rifai","Riascolta"]:iniziato?["play","Riprendi · "+resta]:["play","Ascolta"+(dur?" · "+durTxt(dur):"")];
-  const [cls,nome]=temaDi(e.pod);
-  const stato=suona?`<span class="chip on">In ascolto</span>`:p.done?`<span class="chip ok">${ICO.ok} Finito</span>`:inQ?`<span class="chip coda">In coda</span>`:"";
-  return `<article class="card ${cls}${p.done&&!suona?" fin":""}${appenaFatto===e.id?" sfuma":""}">
-   <div class="top"><img loading="lazy" src="${esc(e.img)}" alt="">
-    <div class="b"><div class="k"><span>${nome?`<b>${esc(nome)}</b> · `:""}${dateTxt(e.date)}</span>${stato}</div>
-    <div class="t">${esc(e.title)}</div>${showPod?`<div class="s">${esc(e.podTitle)}</div>`:""}</div></div>
-   ${e.desc&&!p.done?`<div class="d">${esc(e.desc)}</div>`:""}
-   ${iniziato?`<div class="bar"><i style="width:${Math.min(100,p.t/dur*100)}%"></i></div>`:""}
-   <div class="acts"><button class="pill" data-a="play" data-id="${esc(e.id)}">${ICO[ic]}${testo}</button>
-    ${tondo("q",e.id,inQ,inQ?"inCoda":"coda",inQ?"Togli dalla coda":"Aggiungi alla coda")}
-    ${tondo("done",e.id,p.done,"ok",p.done?"Segna da ascoltare":"Segna come fatto")}</div></article>`;
+function stato(e){
+  const p=prog[e.id]||{}, dur=p.dur||e.dur, suona=!au.paused&&current?.id===e.id, iniziato=!p.done&&p.t>10&&dur;
+  const testo=suona?"In ascolto":p.done?"Finito":iniziato?"Restano "+durTxt(dur-p.t):durTxt(dur);
+  return {done:!!p.done,suona,iniziato,testo,resta:dur-(p.t||0),perc:dur?Math.min(100,(p.t||0)/dur*100):0,inQ:queue.some(q=>q.id===e.id)};
 }
+function pulsanti(e,x){
+  const [ic,l]=x.suona?["pausa","Pausa"]:x.done?["rifai","Riascolta"]:x.iniziato?["play","Riprendi"]:["play","Ascolta"];
+  return tondo("q",e.id,x.inQ,x.inQ?"inCoda":"coda",x.inQ?"Togli dalla coda":"Aggiungi alla coda")
+    +tondo("done",e.id,x.done,"ok",x.done?"Segna da ascoltare":"Segna come fatto")+tondo("play",e.id,false,ic,l);
+}
+function epRow(e,showPod=true){
+  const x=stato(e), [cls,nome]=temaDi(e.pod), info=e.desc?`data-a="info" data-id="${esc(e.id)}"`:"", aperto=aperti.has(e.id);
+  return `<article class="card ${cls}${x.done&&!x.suona?" fin":""}${appenaFatto===e.id?" sfuma":""}" data-ep="${esc(e.id)}">
+   <div class="top" ${info}><img loading="lazy" src="${esc(e.img)}" alt="">
+    <div class="b"><div class="k">${nome?`<b>${esc(nome)}</b>`:""}${dateTxt(e.date)}</div>
+    ${e.desc?`<button class="t" ${info} aria-expanded="${aperto}">${esc(e.title)}</button>`:`<div class="t">${esc(e.title)}</div>`}
+    ${showPod?`<div class="s">${esc(e.podTitle)}</div>`:""}</div></div>
+   ${aperto?`<div class="d">${esc(e.desc)}</div>`:""}
+   ${x.iniziato?`<div class="bar"><i style="width:${x.perc}%"></i></div>`:""}
+   <div class="riga"><div class="st">${x.testo}${x.inQ?`${x.testo?" · ":""}in coda`:""}</div>${pulsanti(e,x)}</div></article>`;
+}
+// in cima a Novità: l'episodio in corso
+function heroRow(e){
+  const x=stato(e);
+  return `<article class="hero ${temaDi(e.pod)[0]}"><div class="top"><img src="${esc(e.img)}" alt="">
+    <div class="b"><div class="k">${x.suona?"In ascolto":"Riprendi"}</div><div class="t">${esc(e.title)}</div><div class="s">${esc(e.podTitle)}</div></div></div>
+    <div class="riga"><div class="st"><div class="bar"><i style="width:${x.perc}%"></i></div><span>${x.perc?"Restano "+(durTxt(x.resta)||"0 min"):x.testo}</span></div>${pulsanti(e,x)}</div></article>`;
+}
+const aperti=new Set(); // descrizioni aperte toccando la scheda
 const tondo=(a,id,acceso,ic,l)=>`<button class="tondo ${a}${acceso?" on":""}" data-a="${a}" data-id="${esc(id)}" aria-label="${l}" title="${l}">${ICO[ic]}</button>`;
 const svg=(d,x="")=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
 const ICO={
@@ -334,14 +367,16 @@ function render(){
   if(detail){
     const s=subs.find(x=>x.id===detail), c=cache[detail]||{eps:[]};
     h=`<button class="back" data-a="back">← Indietro</button>
-      <div class="hero"><img src="${esc(c.img)}" alt=""><div><h2>${esc(c.title||s?.title)}</h2>
+      <div class="testa"><img src="${esc(c.img)}" alt=""><div><h2>${esc(c.title||s?.title)}</h2>
       <div class="status">${c.eps.length} episodi recenti</div>
       <button class="ib" data-a="unsub" data-id="${esc(detail)}">Rimuovi podcast</button></div></div>
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
-    const eps=allEps().filter(e=>!ALTRO.includes(e.pod)).slice(0,80);
-    h=st+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
+    let eps=allEps().filter(e=>!ALTRO.includes(e.pod)).slice(0,80);
+    const hero=current&&!prog[current.id]?.done&&(!au.paused||prog[current.id]?.t>10)?current:null;
+    if(hero&&eps[0]?.id===hero.id)eps=eps.slice(1); // sarebbe subito sotto, doppio
+    h=st+(hero?heroRow(hero):"")+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
       +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
   } else if(view==="podcast"||view==="altro"){
     const grid=l=>`<div class="grid">${l.map(s=>{const c=cache[s.id]||{};
@@ -373,7 +408,11 @@ function render(){
         ${r.feed?`<button class="ib ${has?"":"pl"}" data-a="sub" data-feed="${esc(r.feed)}" data-title="${esc(r.title)}" ${has?"disabled":""}>${has?"Già seguito":"+ Segui"}</button>`:`<span>Nessun feed pubblico</span>`}
         </span></div></div></div>`}).join("")}</div>`;
   }
+  // il riquadro in cima cambia altezza: tengo ferma la scheda che si sta guardando
+  const fermo=scrollY>0&&[...m.querySelectorAll("[data-ep]")].find(c=>c.getBoundingClientRect().bottom>150);
+  const id0=fermo&&fermo.dataset.ep, y0=fermo&&fermo.getBoundingClientRect().top;
   m.innerHTML=h; appenaFatto=null;
+  if(id0){const c=[...m.querySelectorAll("[data-ep]")].find(c=>c.dataset.ep===id0);if(c)scrollBy(0,c.getBoundingClientRect().top-y0)}
   const q=$("#q"); if(q){q.onkeydown=ev=>{if(ev.key==="Enter")doSearch(q.value)}; if(view==="cerca"&&!searchRes.length)q.focus()}
 }
 
@@ -405,6 +444,7 @@ document.addEventListener("click",ev=>{
     play(e)}
   else if(a==="q"){const i=queue.findIndex(q=>q.id===id);if(i>=0)queue.splice(i,1);else{const e=findEp(id);if(e)queue.push(e)}store.set("queue",queue);render()}
   else if(a==="done"){const fatto=!prog[id]?.done;setProg(id,p=>{p.done=fatto;if(!fatto)p.t=0});if(fatto)appenaFatto=id;render()}
+  else if(a==="info"){aperti.has(id)?aperti.delete(id):aperti.add(id);render()}
   else if(a==="open"){detail=id;render();scrollTo(0,0)}
   else if(a==="back"){detail=null;render()}
   else if(a==="refresh"){refreshAll(true)}
@@ -475,6 +515,7 @@ function save(){if(!current||!au.duration)return;
 au.ontimeupdate=()=>{
   if(!seeking&&au.duration){$("#seek").value=au.currentTime/au.duration*1000}
   $("#cur").textContent=fmt(au.currentTime);$("#tot").textContent=fmt(au.duration);
+  const hb=$(".hero .bar i"); if(hb&&au.duration&&!au.paused){hb.style.width=au.currentTime/au.duration*100+"%";$(".hero .st span").textContent="Restano "+(durTxt(au.duration-au.currentTime)||"0 min")}
   if(Date.now()-lastSave>5000){lastSave=Date.now();save();if(!au.paused)markPlaying()}
 };
 au.onended=()=>{save();setProg(current.id,p=>{p.done=true});appenaFatto=current.id;store.set("resume",null);const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);

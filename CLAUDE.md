@@ -55,11 +55,13 @@ Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast 
 ## Gusti di Mattia
 - Geopolitica, tipo Limes. Gli piace tutto ciò che fa Simone Pieranni. Segue OttolinaTV.
 - Non trovati con feed pubblico: ArteSettima Podcast Special, LeftTalk.
-- Palette tenue e desaturata (salvia #6f8370, crema #efebe5, terracotta #b08c78).
-  C'è anche il tema scuro automatico (prefers-color-scheme).
-- Grafica a schede, senza linee divisorie. Il colore segue la sezione (temaDi): Mondo blu, Cinema
-  terracotta, Sport salvia, Altro sabbia, senza sezione viola. Ocra = in coda. Pulsante grande con
-  Ascolta/Riprendi/Pausa/Riascolta; le schede finite sbiadiscono. Icone SVG in ICO.
+- Grafica "Vivace", scelta il 25/12/2026 al posto della palette tenue, che non piaceva:
+  colori saturi e contrasto forte, ma concentrati in pochi punti; copertine grandi; schede, mai linee divisorie.
+  Fondo #121212 o crema #fff6e9 (tema automatico, prefers-color-scheme). Colore per sezione (temaDi):
+  Mondo blu, Cinema arancio, Sport verde, Altro turchese, senza sezione viola; giallo solo per la coda.
+  Sui colori pieni il testo è sempre nero (--on); i colori non si usano mai per il testo.
+- In cima a Novità il riquadro grande dell'episodio in corso (heroRow). Toccando una scheda si apre
+  la descrizione. Le schede finite sbiadiscono. Icone SVG in ICO.
 
 ## Come lavorare
 - Dopo ogni modifica: commit, push, poi controlla che la pubblicazione su GitHub
