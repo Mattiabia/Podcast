@@ -28,7 +28,9 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
   sugg (suggerimenti in attesa), scartati. Restano nel singolo browser, nessuna sincronizzazione.
 - Viste: Novità, I miei podcast, Coda, Cerca, Altro. Player con −15/+30, velocità,
   ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
-- Un episodio risulta terminato quando mancano meno di 30 secondi (o con "Fatto").
+- L'app può essere aperta in più copie (installata e scheda di Chrome) con la stessa memoria:
+  l'avanzamento si scrive solo con setProg(), che rilegge prima di salvare; rileggi() aggiorna le altre copie.
+- Un episodio risulta terminato quando manca il 3% (da 30 secondi a 2 minuti) o con "Fatto".
   A fine episodio esce dalla coda e parte il primo rimasto in coda.
 - Interruzioni (altro audio, telefonata, app chiusa da Android): la chiave "resume" resta
   valorizzata se la pausa non l'ha chiesta l'utente. Al ritorno nell'app l'ascolto riparte

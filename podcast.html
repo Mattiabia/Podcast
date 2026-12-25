@@ -158,6 +158,19 @@ let scartati=store.get("scartati",["bazaratomico"]); // feed e titoli da non rip
 let speed=store.get("speed",1);
 let view="novita", detail=null, current=store.get("current",null);
 
+/* Più copie aperte (app installata e scheda di Chrome) condividono la stessa memoria:
+   rileggo prima di scrivere e quando un'altra copia cambia qualcosa, per non cancellarne i dati. */
+function setProg(id,cambia){
+  prog=store.get("prog",prog); const p=prog[id]||{}; cambia(p); prog[id]=p; store.set("prog",prog);
+}
+function rileggi(){
+  prog=store.get("prog",prog); queue=store.get("queue",queue); subs=store.get("subs",subs);
+  sugg=store.get("sugg",sugg); scartati=store.get("scartati",scartati);
+  if(view!=="cerca"||detail)render(); // in Cerca non ridisegno: si perderebbe il testo che si sta scrivendo
+}
+addEventListener("storage",e=>{if(/^pod_(prog|queue|subs|sugg|scartati)$/.test(e.key||"")&&e.newValue)rileggi()});
+navigator.storage?.persist?.().catch(()=>{}); // chiede a Chrome di non cancellare i dati se manca spazio
+
 /* ---------- utilità ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -347,7 +360,7 @@ document.addEventListener("click",ev=>{
   const a=el.dataset.a,id=el.dataset.id;
   if(a==="play"){const e=findEp(id);if(e)play(e)}
   else if(a==="q"){const i=queue.findIndex(q=>q.id===id);if(i>=0)queue.splice(i,1);else{const e=findEp(id);if(e)queue.push(e)}store.set("queue",queue);render()}
-  else if(a==="done"){const p=prog[id]||{};p.done=!p.done;if(!p.done)p.t=0;prog[id]=p;store.set("prog",prog);render()}
+  else if(a==="done"){const fatto=!prog[id]?.done;setProg(id,p=>{p.done=fatto;if(!fatto)p.t=0});render()}
   else if(a==="open"){detail=id;render();scrollTo(0,0)}
   else if(a==="back"){detail=null;render()}
   else if(a==="refresh"){refreshAll(true)}
@@ -374,8 +387,9 @@ function resumeBack(r){ // secondi da togliere; una volta sola, anche se Chrome 
   store.set("resume",{...r,back:true}); return RESUME_BACK;
 }
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible")updateSugg();
-  if(document.visibilityState!=="visible"||!au.paused||au.ended)return;
+  if(document.visibilityState!=="visible"){if(!au.paused)save();return}
+  rileggi(); updateSugg();
+  if(!au.paused||au.ended)return;
   const r=pendingResume(); if(!r)return;
   if(au.readyState>0)au.currentTime=Math.max(0,au.currentTime-resumeBack(r));
   au.play().catch(()=>{});
@@ -407,14 +421,16 @@ const markPlaying=()=>store.set("resume",{id:current.id,ts:Date.now()});
 au.onplay=()=>{$("#pp").textContent="❚❚";markPlaying()};
 au.onpause=()=>{$("#pp").textContent="▶";save();render()};
 let lastSave=0, seeking=false;
-function save(){if(!current||!au.duration)return;const p=prog[current.id]||{};p.t=au.currentTime;p.dur=au.duration;
-  if(au.duration-au.currentTime<30)p.done=true;prog[current.id]=p;store.set("prog",prog)}
+// terminato quando manca il 3% (minimo 30 secondi, massimo 2 minuti): la sigla finale non conta
+const quasiFine=()=>au.duration-au.currentTime<Math.max(30,Math.min(120,au.duration*.03));
+function save(){if(!current||!au.duration)return;
+  setProg(current.id,p=>{p.t=au.currentTime;p.dur=au.duration;if(quasiFine())p.done=true})}
 au.ontimeupdate=()=>{
   if(!seeking&&au.duration){$("#seek").value=au.currentTime/au.duration*1000}
   $("#cur").textContent=fmt(au.currentTime);$("#tot").textContent=fmt(au.duration);
   if(Date.now()-lastSave>5000){lastSave=Date.now();save();if(!au.paused)markPlaying()}
 };
-au.onended=()=>{save();store.set("resume",null);const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);
+au.onended=()=>{save();setProg(current.id,p=>{p.done=true});store.set("resume",null);const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);
   render();if(queue.length)play(queue[0])};
 $("#seek").oninput=()=>{seeking=true;$("#cur").textContent=fmt($("#seek").value/1000*(au.duration||0))};
 $("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.duration;seeking=false};
