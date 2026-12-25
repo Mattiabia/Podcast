@@ -14,16 +14,21 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 - Elenco podcast iniziale in DEFAULT_SUBS (id, title, feed). Se cambi l'elenco,
   aumenta SUBS_VER: al primo avvio l'app sostituisce l'elenco salvato e tiene
   solo i podcast aggiunti a mano dall'utente (id "p" + timestamp).
+  Attenzione: i podcast iniziali che l'utente aveva rimosso ricompaiono.
 - Feed RSS letti con fetch dal browser (servono i permessi CORS):
   megaphone, anchor, cloudfront funzionano. Spreaker NO via RSS: si usa la sua API
   (feed scritto come "spreaker:<show_id>" → api.spreaker.com/v2/shows/<id>/episodes).
+  Gli episodi Spreaker non hanno descrizione. I feed Spreaker trovati con Cerca
+  vengono convertiti da soli in "spreaker:<show_id>".
   Kermode (rss.pdrl.fm) non era leggibile.
 - Ricerca nuovi podcast: iTunes Search API (country=IT, media=podcast), che restituisce feedUrl.
 - Feed ordinati per data prima di tagliare a 30 episodi (alcuni feed sono in ordine crescente).
-- Dati utente in localStorage (chiavi "pod_*"): subs, prog (avanzamento), queue,
-  cache (30 min), speed, current. Restano nel singolo browser, nessuna sincronizzazione.
+- Dati utente in localStorage (chiavi "pod_*"): subs, subsVer, prog (avanzamento),
+  queue, cache (30 min), speed, current. Restano nel singolo browser, nessuna sincronizzazione.
 - Viste: Novità, I miei podcast, Coda, Cerca. Player con −15/+30, velocità,
   ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
+- Un episodio risulta terminato quando mancano meno di 30 secondi (o con "Fatto").
+  A fine episodio esce dalla coda e parte il primo rimasto in coda.
 - Testo dei feed reso innocuo: descrizioni ripulite con DOMParser, tutto passato da esc().
 
 ## Podcast attuali (SUBS_VER=2)
@@ -37,6 +42,7 @@ Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast 
 - Geopolitica, tipo Limes. Gli piace tutto ciò che fa Simone Pieranni. Segue OttolinaTV.
 - Non trovati con feed pubblico: ArteSettima Podcast Special, LeftTalk.
 - Palette tenue e desaturata (salvia #6f8370, crema #efebe5, terracotta #b08c78).
+  C'è anche il tema scuro automatico (prefers-color-scheme).
 
 ## Come lavorare
 - Dopo ogni modifica: commit, push, poi controlla che la pubblicazione su GitHub
