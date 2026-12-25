@@ -38,8 +38,10 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 ## Podcast attuali (SUBS_VER=2)
 Fuori da qui, Altri Orienti, Democracy, Chiedilo alla Storia, Tintoria,
 Dicono che è bello al cinema, Quiet please, La Riserva, Incompetenti, Storyline,
-Sveja, Full Frontal, Limes, OttolinaTV, Globo, Il Mondo, Nova Lectio, Globally,
-Altre Globalizzazioni, Schermi Pericolosi, Taiwan: perché?
+Sveja, Full Frontal, Limes, OttolinaTV, Il Mondo, Nova Lectio.
+Sezione "Altro" (in fondo a I miei podcast, esclusi da Novità; id nella costante ALTRO,
+non serve aumentare SUBS_VER): Globo, Globally, Altre Globalizzazioni, Schermi Pericolosi,
+Taiwan: perché?
 Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast in inglese).
 
 ## Gusti di Mattia

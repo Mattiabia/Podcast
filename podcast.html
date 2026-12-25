@@ -39,6 +39,7 @@ main{padding:8px 16px;max-width:760px;margin:0 auto}
 .ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12.5px;cursor:pointer}
 .ib.pl{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:8px}
+.sec{font-size:16px;font-weight:600;margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
 .pc img{width:100%;height:auto;aspect-ratio:1}
 .pc .t{font-weight:600;font-size:14px;margin-top:8px}
@@ -118,6 +119,8 @@ const DEFAULT_SUBS=[
  {id:"schermi",title:"Schermi Pericolosi",feed:"https://feeds.megaphone.fm/BCS4732848248"},
  {id:"taiwan",title:"Taiwan: perché?",feed:"https://feeds.megaphone.fm/BCS5586872125"}
 ];
+// mostrati nella sezione "Altro" di I miei podcast e fuori da Novità
+const ALTRO=new Set(["globo","globally","altreglob","schermi","taiwan"]);
 const SUBS_VER=2; // aumentare quando cambia l'elenco iniziale
 const MAX_EPS=30;
 
@@ -227,14 +230,16 @@ function render(){
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
-    const eps=allEps().slice(0,80);
+    const eps=allEps().filter(e=>!ALTRO.has(e.pod)).slice(0,80);
     h=st+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
       +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
   } else if(view==="podcast"){
-    h=st+`<div class="grid">${subs.map(s=>{const c=cache[s.id]||{};
+    const grid=l=>`<div class="grid">${l.map(s=>{const c=cache[s.id]||{};
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
+    const altro=subs.filter(s=>ALTRO.has(s.id));
+    h=st+grid(subs.filter(s=>!ALTRO.has(s.id)))+(altro.length?`<h2 class="sec">Altro</h2>`+grid(altro):"");
   } else if(view==="coda"){
     h=queue.length?queue.map(e=>epRow(e)).join(""):`<div class="empty">La coda è vuota. Usa “+ Coda” su un episodio.</div>`;
   } else if(view==="cerca"){
