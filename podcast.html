@@ -119,8 +119,13 @@ const DEFAULT_SUBS=[
  {id:"schermi",title:"Schermi Pericolosi",feed:"https://feeds.megaphone.fm/BCS4732848248"},
  {id:"taiwan",title:"Taiwan: perché?",feed:"https://feeds.megaphone.fm/BCS5586872125"}
 ];
-// mostrati nella sezione "Altro" di I miei podcast e fuori da Novità
-const ALTRO=new Set(["globo","globally","altreglob","schermi","taiwan"]);
+// sezioni di I miei podcast; chi non è in elenco (anche gli aggiunti a mano) sta in cima, senza titolo
+const SEZIONI={
+  Mondo:["fuoridaqui","altriorienti","limes","ottolina","ilmondo","novalectio"],
+  Cinema:["dicono","incompetenti","storyline","fullfrontal"],
+  Sport:["quietplease","lariserva"],
+  Altro:["globo","globally","altreglob","schermi","taiwan"] // esclusi da Novità
+};
 const SUBS_VER=2; // aumentare quando cambia l'elenco iniziale
 const MAX_EPS=30;
 
@@ -230,7 +235,7 @@ function render(){
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
-    const eps=allEps().filter(e=>!ALTRO.has(e.pod)).slice(0,80);
+    const eps=allEps().filter(e=>!SEZIONI.Altro.includes(e.pod)).slice(0,80);
     h=st+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
       +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
   } else if(view==="podcast"){
@@ -238,8 +243,10 @@ function render(){
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
-    const altro=subs.filter(s=>ALTRO.has(s.id));
-    h=st+grid(subs.filter(s=>!ALTRO.has(s.id)))+(altro.length?`<h2 class="sec">Altro</h2>`+grid(altro):"");
+    const inSez=Object.values(SEZIONI).flat(), liberi=subs.filter(s=>!inSez.includes(s.id));
+    h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
+      const l=subs.filter(s=>ids.includes(s.id));
+      return l.length?`<h2 class="sec">${nome}</h2>`+grid(l):""}).join("");
   } else if(view==="coda"){
     h=queue.length?queue.map(e=>epRow(e)).join(""):`<div class="empty">La coda è vuota. Usa “+ Coda” su un episodio.</div>`;
   } else if(view==="cerca"){
