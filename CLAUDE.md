@@ -7,7 +7,8 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 ## File
 - podcast.html – tutta l'app (HTML+CSS+JS in un file, nessuna dipendenza)
 - manifest.json, sw.js, icon-192.png, icon-512.png – per installarla come app (PWA).
-  sw.js è minimo: non mette nulla in cache.
+  sw.js è minimo: non mette nulla in cache e chiede sempre la pagina più recente.
+  aggiornaApp() ricarica l'app quando sul sito c'è una versione nuova (mai durante l'ascolto).
 - README.md
 
 ## Come funziona

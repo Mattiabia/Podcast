@@ -472,7 +472,7 @@ function resumeBack(r){ // secondi da togliere; una volta sola, anche se Chrome 
 }
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="visible"){if(!au.paused)save();return}
-  rileggi(); updateSugg();
+  rileggi(); updateSugg(); setTimeout(aggiornaApp,1500); // dopo l'eventuale ripresa dell'ascolto
   if(!au.paused||au.ended)return;
   const r=pendingResume(); if(!r)return;
   if(au.readyState>0)au.currentTime=Math.max(0,au.currentTime-resumeBack(r));
@@ -523,6 +523,20 @@ au.onended=()=>{save();setProg(current.id,p=>{p.done=true});appenaFatto=current.
 $("#seek").oninput=()=>{seeking=true;$("#cur").textContent=fmt($("#seek").value/1000*(au.duration||0))};
 $("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.duration;seeking=false};
 
+/* ---------- aggiornamento dell'app ---------- */
+// Android tiene l'app aperta per giorni: al ritorno controllo se sul sito c'è una versione più recente
+async function aggiornaApp(){
+  try{
+    const lm=(await fetch(location.pathname,{method:"HEAD",cache:"no-store"})).headers.get("last-modified");
+    if(!lm||Date.parse(lm)<=Date.parse(document.lastModified)+1000||sessionStorage.getItem("agg")===lm)return;
+    if(!au.paused||view==="cerca")return; // non interrompo l'ascolto né la ricerca: riprovo al prossimo ritorno
+    await fetch(location.pathname,{cache:"reload"}); // rinnova la copia tenuta da Chrome
+    if(!au.paused)return;
+    sessionStorage.setItem("agg",lm); // una sola ricarica per versione
+    location.reload();
+  }catch(e){} // senza rete: niente da fare
+}
+
 /* ---------- avvio ---------- */
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})} // serve per installarla come app
 render();
@@ -531,6 +545,7 @@ if(current){
   play(current,go,go?resumeBack(r):0);
 }
 refreshAll(false).then(updateSugg);
+setTimeout(aggiornaApp,1500);
 </script>
 </body>
 </html>
