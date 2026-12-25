@@ -280,12 +280,30 @@ document.addEventListener("click",ev=>{
 
 /* ---------- player ---------- */
 const au=$("#au");
-function play(e,autostart=true){
+/* Ripresa dopo un'interruzione (YouTube, telefonata, app chiusa da Android).
+   "resume" = {id,ts,back} finché l'ascolto è voluto; null se la pausa l'ha chiesta l'utente. */
+const RESUME_MAX=3*3600e3, RESUME_BACK=5; // riprende entro 3 ore, 5 secondi prima
+const userPause=()=>{store.set("resume",null);au.pause()};
+function pendingResume(){
+  const r=store.get("resume",null);
+  return r&&current&&r.id===current.id&&Date.now()-r.ts<RESUME_MAX?r:null;
+}
+function resumeBack(r){ // secondi da togliere; una volta sola, anche se Chrome blocca l'avvio
+  if(r.back)return 0;
+  store.set("resume",{...r,back:true}); return RESUME_BACK;
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible"||!au.paused||au.ended)return;
+  const r=pendingResume(); if(!r)return;
+  if(au.readyState>0)au.currentTime=Math.max(0,au.currentTime-resumeBack(r));
+  au.play().catch(()=>{});
+});
+function play(e,autostart=true,back=0){
   current=e; store.set("current",e);
   $("#player").style.display="block";
   $("#pimg").src=e.img||""; $("#ptt").textContent=e.title; $("#pts").textContent=e.podTitle;
   if(au.dataset.id!==e.id){au.src=e.url;au.dataset.id=e.id;
-    const p=prog[e.id]; au.onloadedmetadata=()=>{if(p&&p.t&&!p.done)au.currentTime=p.t;au.playbackRate=speed};}
+    const p=prog[e.id]; au.onloadedmetadata=()=>{if(p&&p.t&&!p.done)au.currentTime=Math.max(0,p.t-back);au.playbackRate=speed};}
   au.playbackRate=speed;
   if(autostart)au.play().catch(()=>{});
   if("mediaSession" in navigator){
@@ -293,17 +311,18 @@ function play(e,autostart=true){
     navigator.mediaSession.setActionHandler("seekbackward",()=>skip(-15));
     navigator.mediaSession.setActionHandler("seekforward",()=>skip(30));
     navigator.mediaSession.setActionHandler("play",()=>au.play());
-    navigator.mediaSession.setActionHandler("pause",()=>au.pause());
+    navigator.mediaSession.setActionHandler("pause",userPause);
   }
 }
 const skip=s=>{au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+s))};
-$("#pp").onclick=()=>au.paused?au.play().catch(()=>{}):au.pause();
+$("#pp").onclick=()=>au.paused?au.play().catch(()=>{}):userPause();
 $("#back15").onclick=()=>skip(-15);
 $("#fwd30").onclick=()=>skip(30);
 const SPEEDS=[1,1.25,1.5,1.75,2,0.8];
 $("#spd").textContent=speed+"×";
 $("#spd").onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];au.playbackRate=speed;$("#spd").textContent=speed+"×";store.set("speed",speed)};
-au.onplay=()=>$("#pp").textContent="❚❚";
+const markPlaying=()=>store.set("resume",{id:current.id,ts:Date.now()});
+au.onplay=()=>{$("#pp").textContent="❚❚";markPlaying()};
 au.onpause=()=>{$("#pp").textContent="▶";save();render()};
 let lastSave=0, seeking=false;
 function save(){if(!current||!au.duration)return;const p=prog[current.id]||{};p.t=au.currentTime;p.dur=au.duration;
@@ -311,9 +330,9 @@ function save(){if(!current||!au.duration)return;const p=prog[current.id]||{};p.
 au.ontimeupdate=()=>{
   if(!seeking&&au.duration){$("#seek").value=au.currentTime/au.duration*1000}
   $("#cur").textContent=fmt(au.currentTime);$("#tot").textContent=fmt(au.duration);
-  if(Date.now()-lastSave>5000){lastSave=Date.now();save()}
+  if(Date.now()-lastSave>5000){lastSave=Date.now();save();if(!au.paused)markPlaying()}
 };
-au.onended=()=>{save();const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);
+au.onended=()=>{save();store.set("resume",null);const i=queue.findIndex(q=>q.id===current.id);if(i>=0)queue.splice(i,1);store.set("queue",queue);
   render();if(queue.length)play(queue[0])};
 $("#seek").oninput=()=>{seeking=true;$("#cur").textContent=fmt($("#seek").value/1000*(au.duration||0))};
 $("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.duration;seeking=false};
@@ -321,7 +340,10 @@ $("#seek").onchange=()=>{if(au.duration)au.currentTime=$("#seek").value/1000*au.
 /* ---------- avvio ---------- */
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})} // serve per installarla come app
 render();
-if(current)play(current,false);
+if(current){
+  const r=pendingResume(), go=!!r&&!prog[current.id]?.done;
+  play(current,go,go?resumeBack(r):0);
+}
 refreshAll(false);
 </script>
 </body>

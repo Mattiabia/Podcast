@@ -24,11 +24,15 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 - Ricerca nuovi podcast: iTunes Search API (country=IT, media=podcast), che restituisce feedUrl.
 - Feed ordinati per data prima di tagliare a 30 episodi (alcuni feed sono in ordine crescente).
 - Dati utente in localStorage (chiavi "pod_*"): subs, subsVer, prog (avanzamento),
-  queue, cache (30 min), speed, current. Restano nel singolo browser, nessuna sincronizzazione.
+  queue, cache (30 min), speed, current, resume. Restano nel singolo browser, nessuna sincronizzazione.
 - Viste: Novità, I miei podcast, Coda, Cerca. Player con −15/+30, velocità,
   ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
 - Un episodio risulta terminato quando mancano meno di 30 secondi (o con "Fatto").
   A fine episodio esce dalla coda e parte il primo rimasto in coda.
+- Interruzioni (altro audio, telefonata, app chiusa da Android): la chiave "resume" resta
+  valorizzata se la pausa non l'ha chiesta l'utente. Al ritorno nell'app l'ascolto riparte
+  5 secondi prima, entro 3 ore. Ogni pausa voluta deve passare da userPause().
+  Limite del web: la pagina non sa quando finisce l'audio di un'altra app.
 - Testo dei feed reso innocuo: descrizioni ripulite con DOMParser, tutto passato da esc().
 
 ## Podcast attuali (SUBS_VER=2)
