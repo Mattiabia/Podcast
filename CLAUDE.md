@@ -27,7 +27,7 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 - Dati utente in localStorage (chiavi "pod_*"): subs, subsVer, prog (avanzamento),
   queue, cache (30 min), speed, current, resume,
   sugg (suggerimenti in attesa), scartati. Restano nel singolo browser, nessuna sincronizzazione.
-- Viste: Novità, I miei podcast, Coda, Cerca, Altro. Player con −15/+30, velocità,
+- Viste: Novità, I miei podcast, Coda, Cerca, Esplora. Player con −15/+30, velocità,
   ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
 - L'app può essere aperta in più copie (installata e scheda di Chrome) con la stessa memoria:
   l'avanzamento si scrive solo con setProg(), che rilegge prima di salvare; rileggi() aggiorna le altre copie.
@@ -45,9 +45,8 @@ Dicono che è bello al cinema, Quiet please, La Riserva, Incompetenti, Storyline
 Sveja, Full Frontal, Limes, OttolinaTV, Il Mondo, Nova Lectio,
 Globo, Globally, Altre Globalizzazioni, Schermi Pericolosi, Taiwan: perché?
 Sezioni di I miei podcast: costante SEZIONI (Mondo, Cinema, Sport), per id. Chi non è in elenco, compresi gli aggiunti a mano, sta
-in cima senza titolo. Scheda "Altro": costante ALTRO (gli ultimi cinque dell'elenco), fuori da I miei podcast e da Novità.
-Cambiare SEZIONI o ALTRO non richiede di aumentare SUBS_VER.
-Suggerimenti (scheda Altro): updateSugg() cerca su iTunes i TEMI all'apertura, ogni 7 giorni,
+in cima senza titolo. Cambiare SEZIONI non richiede di aumentare SUBS_VER.
+Suggerimenti (scheda Esplora): updateSugg() cerca su iTunes i TEMI all'apertura, ogni 7 giorni,
 2 nuovi per tema (massimo 4 in attesa). Solo podcast in italiano, con feed leggibile dal browser,
 almeno 10 episodi e l'ultimo entro 45 giorni. "Aggiungi ai miei" li mette nella sezione del tema
 (campo sez); "Scarta" e "Rimuovi podcast" li salvano in scartati e non vengono più proposti.
@@ -59,7 +58,7 @@ Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast 
 - Grafica "Vivace", scelta il 25/12/2026 al posto della palette tenue, che non piaceva:
   colori saturi e contrasto forte, ma concentrati in pochi punti; copertine grandi; schede, mai linee divisorie.
   Fondo #121212 o crema #fff6e9 (tema automatico, prefers-color-scheme). Colore per sezione (temaDi):
-  Mondo blu, Cinema arancio, Sport verde, Altro turchese, senza sezione viola; giallo solo per la coda.
+  Mondo blu, Cinema arancio, Sport verde, senza sezione viola; giallo solo per la coda.
   Sui colori pieni il testo è sempre nero (--on); i colori non si usano mai per il testo.
 - In cima a Novità il riquadro grande dell'episodio in corso (heroRow). Toccando una scheda si apre
   la descrizione. Le schede finite sbiadiscono. Icone SVG in ICO.

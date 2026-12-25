@@ -13,7 +13,7 @@
 :root{
   --bg:#fff6e9; --card:#fff; --ink:#141414; --muted:#5c5650; --line:#e8dccb; --soft:#f1e6d6;
   /* colori pieni, uguali in chiaro e scuro: sopra ci va sempre testo nero (--on). Mai usarli per il testo */
-  --blu:#6aa5ff; --arancio:#ff7a45; --verde:#2fd17f; --viola:#b98aff; --turchese:#3fd0d6; --giallo:#ffd233; --on:#111;
+  --blu:#6aa5ff; --arancio:#ff7a45; --verde:#2fd17f; --viola:#b98aff; --giallo:#ffd233; --on:#111;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#121212;--card:#202020;--ink:#fff;--muted:#b9b9b9;--line:#3a3a3a;--soft:#343434}
@@ -33,7 +33,7 @@ main{padding:4px 16px;max-width:760px;margin:0 auto}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
 /* colore della sezione */
 .card,.hero,#player{--c:var(--viola)}
-.tema-mondo{--c:var(--blu)!important}.tema-cinema{--c:var(--arancio)!important}.tema-sport{--c:var(--verde)!important}.tema-altro{--c:var(--turchese)!important}
+.tema-mondo{--c:var(--blu)!important}.tema-cinema{--c:var(--arancio)!important}.tema-sport{--c:var(--verde)!important}
 /* schede */
 .ep,.card{background:var(--card);border-radius:18px;padding:12px;margin-top:12px}
 .ep img,.card img{border-radius:12px;object-fit:cover;flex:none;background:var(--soft)}
@@ -115,7 +115,7 @@ input[type=search]{width:100%;padding:13px 14px;border-radius:14px;border:2px so
     <button data-v="podcast">I miei podcast</button>
     <button data-v="coda">Coda</button>
     <button data-v="cerca">Cerca</button>
-    <button data-v="altro">Altro</button>
+    <button data-v="esplora">Esplora</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -166,12 +166,10 @@ const DEFAULT_SUBS=[
 ];
 // sezioni di I miei podcast; chi non è in elenco (anche gli aggiunti a mano) sta in cima, senza titolo
 const SEZIONI={
-  Mondo:["fuoridaqui","altriorienti","limes","ottolina","ilmondo","novalectio"],
+  Mondo:["fuoridaqui","altriorienti","limes","ottolina","ilmondo","novalectio","globo","globally","altreglob","schermi","taiwan"],
   Cinema:["dicono","incompetenti","storyline","fullfrontal"],
   Sport:["quietplease","lariserva"]
 };
-// scheda "Altro": fuori da I miei podcast e da Novità
-const ALTRO=["globo","globally","altreglob","schermi","taiwan"];
 // temi dei suggerimenti: parole cercate e generi Apple ammessi (1489 News, 1324 Società, 1487 Storia, 1309 Film e TV, 1545 Sport)
 const TEMI={
   Mondo:{q:["geopolitica","esteri","relazioni internazionali","medio oriente"],gen:["1489","1324","1487"]},
@@ -287,7 +285,7 @@ let suggLoading=false;
 async function updateSugg(){
   if(suggLoading||Date.now()-sugg.ts<SUGG.ogni)return;
   suggLoading=true; let ok=true;
-  const mostra=()=>{if(view==="altro"&&!detail)render()};
+  const mostra=()=>{if(view==="esplora"&&!detail)render()};
   mostra();
   await Promise.all(Object.entries(TEMI).map(async([tema,{q,gen}])=>{
     const liste=await Promise.all(q.map(t=>entro(itunes(t,50),15e3).catch(()=>{ok=false;return []})));
@@ -353,7 +351,7 @@ const ICO={
 // colore della scheda secondo la sezione del podcast
 function temaDi(pod){
   const n=Object.keys(SEZIONI).find(k=>SEZIONI[k].includes(pod))||subs.find(s=>s.id===pod)?.sez;
-  return SEZIONI[n]?["tema-"+n.toLowerCase(),n]:ALTRO.includes(pod)?["tema-altro","Altro"]:["",""];
+  return SEZIONI[n]?["tema-"+n.toLowerCase(),n]:["",""];
 }
 let appenaFatto=null; // episodio appena terminato: la sua scheda sbiadisce con una dissolvenza
 const allEps=()=>subs.flatMap(s=>cache[s.id]?.eps||[]).sort((a,b)=>b.date-a.date);
@@ -373,19 +371,18 @@ function render(){
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
-    let eps=allEps().filter(e=>!ALTRO.includes(e.pod)).slice(0,80);
+    let eps=allEps().slice(0,80);
     const hero=current&&!prog[current.id]?.done&&(!au.paused||prog[current.id]?.t>10)?current:null;
     if(hero&&eps[0]?.id===hero.id)eps=eps.slice(1); // sarebbe subito sotto, doppio
     h=st+(hero?heroRow(hero):"")+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
       +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
-  } else if(view==="podcast"||view==="altro"){
+  } else if(view==="podcast"||view==="esplora"){
     const grid=l=>`<div class="grid">${l.map(s=>{const c=cache[s.id]||{};
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
-    const inSez=Object.values(SEZIONI).flat().concat(ALTRO), liberi=subs.filter(s=>!inSez.includes(s.id)&&!SEZIONI[s.sez]);
-    if(view==="altro"){
-      const l=subs.filter(s=>ALTRO.includes(s.id));
+    const inSez=Object.values(SEZIONI).flat(), liberi=subs.filter(s=>!inSez.includes(s.id)&&!SEZIONI[s.sez]);
+    if(view==="esplora"){
       const prossimi=new Date(sugg.ts+SUGG.ogni).toLocaleDateString("it-IT",{day:"numeric",month:"long"});
       h=st+`<h2 class="sec primo">Suggeriti per te</h2>`
         +sugg.list.map(r=>`<div class="ep"><img loading="lazy" src="${esc(r.img)}" alt=""><div class="b"><div class="t">${esc(r.title)}</div>
@@ -393,8 +390,7 @@ function render(){
           ${r.desc?`<div class="d">${esc(r.desc)}</div>`:""}
           <div class="m"><span class="acts"><button class="ib" data-a="scarta" data-feed="${esc(r.feed)}">Scarta</button>
           <button class="ib pl" data-a="aggiungi" data-feed="${esc(r.feed)}">Aggiungi ai miei</button></span></div></div></div>`).join("")
-        +`<div class="status">${suggLoading?"Cerco nuovi podcast…":sugg.ts?(sugg.list.length?"":"Nessun suggerimento in attesa. ")+"Prossima ricerca: "+prossimi+".":"Ricerca non riuscita: riprovo alla prossima apertura."}</div>`
-        +(l.length?`<h2 class="sec">Altri podcast</h2>`+grid(l):"");
+        +`<div class="status">${suggLoading?"Cerco nuovi podcast…":sugg.ts?(sugg.list.length?"":"Nessun suggerimento in attesa. ")+"Prossima ricerca: "+prossimi+".":"Ricerca non riuscita: riprovo alla prossima apertura."}</div>`;
     } else h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
       const l=subs.filter(s=>ids.includes(s.id)||s.sez===nome);
       return l.length?`<h2 class="sec tema-${nome.toLowerCase()}">${nome}</h2>`+grid(l):""}).join("");
