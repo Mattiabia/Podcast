@@ -57,6 +57,9 @@ Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast 
 - Non trovati con feed pubblico: ArteSettima Podcast Special, LeftTalk.
 - Palette tenue e desaturata (salvia #6f8370, crema #efebe5, terracotta #b08c78).
   C'è anche il tema scuro automatico (prefers-color-scheme).
+- Grafica a schede, senza linee divisorie. Il colore segue la sezione (temaDi): Mondo blu, Cinema
+  terracotta, Sport salvia, Altro sabbia, senza sezione viola. Ocra = in coda. Pulsante grande con
+  Ascolta/Riprendi/Pausa/Riascolta; le schede finite sbiadiscono. Icone SVG in ICO.
 
 ## Come lavorare
 - Dopo ogni modifica: commit, push, poi controlla che la pubblicazione su GitHub
