@@ -23,6 +23,7 @@ h1{font-size:20px;margin:0 0 10px;font-weight:600;letter-spacing:-.2px}
 nav{display:flex;gap:6px;overflow-x:auto}
 nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
 nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:430px){nav{gap:4px}nav button{padding:6px 8px;font-size:13px}} /* cinque schede in una riga */
 main{padding:8px 16px;max-width:760px;margin:0 auto}
 .status{color:var(--muted);font-size:13px;padding:6px 0}
 .ep{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -71,6 +72,7 @@ input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1px so
     <button data-v="podcast">I miei podcast</button>
     <button data-v="coda">Coda</button>
     <button data-v="cerca">Cerca</button>
+    <button data-v="altro">Altro</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -123,9 +125,10 @@ const DEFAULT_SUBS=[
 const SEZIONI={
   Mondo:["fuoridaqui","altriorienti","limes","ottolina","ilmondo","novalectio"],
   Cinema:["dicono","incompetenti","storyline","fullfrontal"],
-  Sport:["quietplease","lariserva"],
-  Altro:["globo","globally","altreglob","schermi","taiwan"] // esclusi da Novità
+  Sport:["quietplease","lariserva"]
 };
+// scheda "Altro": fuori da I miei podcast e da Novità
+const ALTRO=["globo","globally","altreglob","schermi","taiwan"];
 const SUBS_VER=2; // aumentare quando cambia l'elenco iniziale
 const MAX_EPS=30;
 
@@ -235,16 +238,19 @@ function render(){
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
-    const eps=allEps().filter(e=>!SEZIONI.Altro.includes(e.pod)).slice(0,80);
+    const eps=allEps().filter(e=>!ALTRO.includes(e.pod)).slice(0,80);
     h=st+(eps.length?eps.map(e=>epRow(e)).join(""):`<div class="empty">Nessun episodio ancora caricato.</div>`)
       +`<div class="status" style="text-align:center"><button class="ib" data-a="refresh">Aggiorna tutto</button></div>`;
-  } else if(view==="podcast"){
+  } else if(view==="podcast"||view==="altro"){
     const grid=l=>`<div class="grid">${l.map(s=>{const c=cache[s.id]||{};
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
-    const inSez=Object.values(SEZIONI).flat(), liberi=subs.filter(s=>!inSez.includes(s.id));
-    h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
+    const inSez=Object.values(SEZIONI).flat().concat(ALTRO), liberi=subs.filter(s=>!inSez.includes(s.id));
+    if(view==="altro"){
+      const l=subs.filter(s=>ALTRO.includes(s.id));
+      h=st+(l.length?grid(l):`<div class="empty">Nessun podcast qui.</div>`);
+    } else h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
       const l=subs.filter(s=>ids.includes(s.id));
       return l.length?`<h2 class="sec">${nome}</h2>`+grid(l):""}).join("");
   } else if(view==="coda"){
@@ -283,7 +289,7 @@ document.addEventListener("click",ev=>{
   else if(a==="open"){detail=id;render();scrollTo(0,0)}
   else if(a==="back"){detail=null;render()}
   else if(a==="refresh"){refreshAll(true)}
-  else if(a==="unsub"){subs=subs.filter(s=>s.id!==id);delete cache[id];store.set("subs",subs);store.set("cache",cache);detail=null;view="podcast";render()}
+  else if(a==="unsub"){subs=subs.filter(s=>s.id!==id);delete cache[id];store.set("subs",subs);store.set("cache",cache);detail=null;render()}
   else if(a==="sub"){const feed=el.dataset.feed;const s={id:"p"+Date.now(),title:el.dataset.title,feed};
     subs.push(s);store.set("subs",subs);render();
     loadFeed(s).then(r=>{cache[s.id]={ts:Date.now(),...r,err:null}}).catch(e=>{cache[s.id]={ts:Date.now(),eps:[],err:"Feed non leggibile dal browser"}})

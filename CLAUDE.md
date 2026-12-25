@@ -25,7 +25,7 @@ Repo: Mattiabia/Podcast (pubblica). Lingua dell'interfaccia e dei commenti: ital
 - Feed ordinati per data prima di tagliare a 30 episodi (alcuni feed sono in ordine crescente).
 - Dati utente in localStorage (chiavi "pod_*"): subs, subsVer, prog (avanzamento),
   queue, cache (30 min), speed, current, resume. Restano nel singolo browser, nessuna sincronizzazione.
-- Viste: Novità, I miei podcast, Coda, Cerca. Player con −15/+30, velocità,
+- Viste: Novità, I miei podcast, Coda, Cerca, Altro. Player con −15/+30, velocità,
   ripresa da dove si era rimasti, MediaSession per i comandi dalla schermata di blocco.
 - Un episodio risulta terminato quando mancano meno di 30 secondi (o con "Fatto").
   A fine episodio esce dalla coda e parte il primo rimasto in coda.
@@ -40,9 +40,9 @@ Fuori da qui, Altri Orienti, Democracy, Chiedilo alla Storia, Tintoria,
 Dicono che è bello al cinema, Quiet please, La Riserva, Incompetenti, Storyline,
 Sveja, Full Frontal, Limes, OttolinaTV, Il Mondo, Nova Lectio,
 Globo, Globally, Altre Globalizzazioni, Schermi Pericolosi, Taiwan: perché?
-Sezioni di I miei podcast: costante SEZIONI (Mondo, Cinema, Sport, Altro), per id; cambiarla
-non richiede di aumentare SUBS_VER. Chi non è in elenco, compresi gli aggiunti a mano, sta
-in cima senza titolo. I podcast in "Altro" (gli ultimi cinque qui sopra) sono esclusi da Novità.
+Sezioni di I miei podcast: costante SEZIONI (Mondo, Cinema, Sport), per id. Chi non è in elenco, compresi gli aggiunti a mano, sta
+in cima senza titolo. Scheda "Altro": costante ALTRO (gli ultimi cinque dell'elenco), fuori da I miei podcast e da Novità.
+Cambiare SEZIONI o ALTRO non richiede di aumentare SUBS_VER.
 Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast in inglese).
 
 ## Gusti di Mattia
