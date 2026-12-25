@@ -13,7 +13,7 @@
 :root{
   --bg:#fff6e9; --card:#fff; --ink:#141414; --muted:#5c5650; --line:#e8dccb; --soft:#f1e6d6;
   /* colori pieni, uguali in chiaro e scuro: sopra ci va sempre testo nero (--on). Mai usarli per il testo */
-  --blu:#6aa5ff; --arancio:#ff7a45; --verde:#2fd17f; --viola:#b98aff; --giallo:#ffd233; --on:#111;
+  --blu:#6aa5ff; --arancio:#ff7a45; --verde:#2fd17f; --viola:#b98aff; --turchese:#3fd0d6; --neutro:#cabfb0; --giallo:#ffd233; --on:#111;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#121212;--card:#202020;--ink:#fff;--muted:#b9b9b9;--line:#3a3a3a;--soft:#343434}
@@ -32,7 +32,9 @@ main{padding:4px 16px;max-width:760px;margin:0 auto}
 .status{color:var(--muted);font-size:13px;padding:8px 0}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
 /* colore della sezione */
-.card,.hero,#player{--c:var(--viola)}
+.card,.hero,#player,.sec{--c:var(--neutro)}
+.sec.primo{--c:var(--giallo)}
+.tema-italia{--c:var(--turchese)!important}.tema-cultura{--c:var(--viola)!important}
 .tema-mondo{--c:var(--blu)!important}.tema-cinema{--c:var(--arancio)!important}.tema-sport{--c:var(--verde)!important}
 /* schede */
 .ep,.card{background:var(--card);border-radius:18px;padding:12px;margin-top:12px}
@@ -82,7 +84,7 @@ main{padding:4px 16px;max-width:760px;margin:0 auto}
 /* I miei podcast */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:12px}
 .sec{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:28px 0 0;display:flex;align-items:center;gap:10px}
-.sec::before{content:"";width:16px;height:16px;border-radius:5px;background:var(--c,var(--giallo))}
+.sec::before{content:"";width:16px;height:16px;border-radius:5px;background:var(--c)}
 .sec.primo{margin-top:10px}
 .pc{background:var(--card);border-radius:18px;padding:10px;cursor:pointer}
 .pc img{width:100%;height:auto;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--soft)}
@@ -92,6 +94,8 @@ main{padding:4px 16px;max-width:760px;margin:0 auto}
 .testa{display:flex;gap:14px;align-items:center;padding:6px 0 10px}
 .testa img{width:104px;height:104px;border-radius:14px;object-fit:cover}
 .testa h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.scelta{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.scelta select{font:inherit;color:var(--ink);background:var(--soft);border:none;border-radius:14px;padding:11px 14px}
 input[type=search]{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin-top:8px}
 /* player */
 #player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.25);padding:12px 14px 14px;z-index:9;display:none}
@@ -164,9 +168,12 @@ const DEFAULT_SUBS=[
  {id:"schermi",title:"Schermi Pericolosi",feed:"https://feeds.megaphone.fm/BCS4732848248"},
  {id:"taiwan",title:"Taiwan: perché?",feed:"https://feeds.megaphone.fm/BCS5586872125"}
 ];
-// sezioni di I miei podcast; chi non è in elenco (anche gli aggiunti a mano) sta in cima, senza titolo
+// sezioni di I miei podcast. La scelta fatta nella pagina del podcast (campo sez) vale più di questo elenco;
+// chi non ha sezione finisce in "Altri", in fondo
 const SEZIONI={
   Mondo:["fuoridaqui","altriorienti","limes","ottolina","ilmondo","novalectio","globo","globally","altreglob","schermi","taiwan"],
+  Italia:["democracy","sveja"],
+  Cultura:["chiedilo","tintoria"],
   Cinema:["dicono","incompetenti","storyline","fullfrontal"],
   Sport:["quietplease","lariserva"]
 };
@@ -349,10 +356,11 @@ const ICO={
   ok:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
 };
 // colore della scheda secondo la sezione del podcast
-function temaDi(pod){
-  const n=Object.keys(SEZIONI).find(k=>SEZIONI[k].includes(pod))||subs.find(s=>s.id===pod)?.sez;
-  return SEZIONI[n]?["tema-"+n.toLowerCase(),n]:["",""];
+function sezDi(pod){
+  const s=subs.find(s=>s.id===pod)?.sez;
+  return SEZIONI[s]?s:Object.keys(SEZIONI).find(k=>SEZIONI[k].includes(pod))||"";
 }
+const temaDi=pod=>{const n=sezDi(pod);return [n?"tema-"+n.toLowerCase():"",n]};
 let appenaFatto=null; // episodio appena terminato: la sua scheda sbiadisce con una dissolvenza
 const allEps=()=>subs.flatMap(s=>cache[s.id]?.eps||[]).sort((a,b)=>b.date-a.date);
 const findEp=id=>allEps().find(e=>e.id===id)||queue.find(e=>e.id===id)||(current&&current.id===id?current:null)||searchEps.find(e=>e.id===id);
@@ -368,6 +376,7 @@ function render(){
       <div class="testa"><img src="${esc(c.img)}" alt=""><div><h2>${esc(c.title||s?.title)}</h2>
       <div class="status">${c.eps.length} episodi recenti</div>
       <button class="ib" data-a="unsub" data-id="${esc(detail)}">Rimuovi podcast</button></div></div>
+      <label class="scelta">Categoria <select data-sez="${esc(detail)}">${sezDi(detail)?"":`<option value="">Altri</option>`}${Object.keys(SEZIONI).map(n=>`<option${n===sezDi(detail)?" selected":""}>${n}</option>`).join("")}</select></label>
       ${c.err?`<div class="status">${esc(c.err)}</div>`:""}
       ${c.eps.map(e=>epRow(e,false)).join("")}`;
   } else if(view==="novita"){
@@ -381,7 +390,6 @@ function render(){
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
-    const inSez=Object.values(SEZIONI).flat(), liberi=subs.filter(s=>!inSez.includes(s.id)&&!SEZIONI[s.sez]);
     if(view==="esplora"){
       const prossimi=new Date(sugg.ts+SUGG.ogni).toLocaleDateString("it-IT",{day:"numeric",month:"long"});
       h=st+`<h2 class="sec primo">Suggeriti per te</h2>`
@@ -391,9 +399,9 @@ function render(){
           <div class="m"><span class="acts"><button class="ib" data-a="scarta" data-feed="${esc(r.feed)}">Scarta</button>
           <button class="ib pl" data-a="aggiungi" data-feed="${esc(r.feed)}">Aggiungi ai miei</button></span></div></div></div>`).join("")
         +`<div class="status">${suggLoading?"Cerco nuovi podcast…":sugg.ts?(sugg.list.length?"":"Nessun suggerimento in attesa. ")+"Prossima ricerca: "+prossimi+".":"Ricerca non riuscita: riprovo alla prossima apertura."}</div>`;
-    } else h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
-      const l=subs.filter(s=>ids.includes(s.id)||s.sez===nome);
-      return l.length?`<h2 class="sec tema-${nome.toLowerCase()}">${nome}</h2>`+grid(l):""}).join("");
+    } else h=st+[...Object.keys(SEZIONI),""].map(nome=>{
+      const l=subs.filter(s=>sezDi(s.id)===nome);
+      return l.length?`<h2 class="sec ${nome?"tema-"+nome.toLowerCase():""}">${nome||"Altri"}</h2>`+grid(l):""}).join("");
   } else if(view==="coda"){
     h=queue.length?queue.map(e=>epRow(e)).join(""):`<div class="empty">La coda è vuota. Usa “+ Coda” su un episodio.</div>`;
   } else if(view==="cerca"){
@@ -450,6 +458,12 @@ document.addEventListener("click",ev=>{
     const r=sugg.list.find(x=>x.feed===el.dataset.feed); if(!r)return;
     if(a==="aggiungi")return segui(r.title,r.feed,r.tema);
     scarta(r);sugg.list=sugg.list.filter(x=>x!==r);store.set("sugg",sugg);render()}
+});
+
+document.addEventListener("change",ev=>{
+  const id=ev.target.dataset?.sez; if(!id||!SEZIONI[ev.target.value])return;
+  subs=store.get("subs",subs).map(s=>s.id===id?{...s,sez:ev.target.value}:s);store.set("subs",subs);render();
+  if(current?.pod===id)$("#player").className=temaDi(id)[0];
 });
 
 /* ---------- player ---------- */

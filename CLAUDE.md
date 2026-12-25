@@ -44,8 +44,10 @@ Fuori da qui, Altri Orienti, Democracy, Chiedilo alla Storia, Tintoria,
 Dicono che è bello al cinema, Quiet please, La Riserva, Incompetenti, Storyline,
 Sveja, Full Frontal, Limes, OttolinaTV, Il Mondo, Nova Lectio,
 Globo, Globally, Altre Globalizzazioni, Schermi Pericolosi, Taiwan: perché?
-Sezioni di I miei podcast: costante SEZIONI (Mondo, Cinema, Sport), per id. Chi non è in elenco, compresi gli aggiunti a mano, sta
-in cima senza titolo. Cambiare SEZIONI non richiede di aumentare SUBS_VER.
+Categorie (costante SEZIONI, per id; cambiarla non richiede di aumentare SUBS_VER):
+Mondo (esteri e geopolitica), Italia (Democracy, Sveja), Cultura (Chiedilo alla Storia, Tintoria),
+Cinema, Sport. Si cambiano anche dalla pagina del podcast (campo sez, che prevale: vedi sezDi).
+Chi non ha categoria, come gli aggiunti da Cerca, sta in "Altri" in fondo.
 Suggerimenti (scheda Esplora): updateSugg() cerca su iTunes i TEMI all'apertura, ogni 7 giorni,
 2 nuovi per tema (massimo 4 in attesa). Solo podcast in italiano, con feed leggibile dal browser,
 almeno 10 episodi e l'ultimo entro 45 giorni. "Aggiungi ai miei" li mette nella sezione del tema
@@ -58,7 +60,7 @@ Tolti su richiesta: Bazar Atomico, Kermode & Mayo, Y Combinator (niente podcast 
 - Grafica "Vivace", scelta il 25/12/2026 al posto della palette tenue, che non piaceva:
   colori saturi e contrasto forte, ma concentrati in pochi punti; copertine grandi; schede, mai linee divisorie.
   Fondo #121212 o crema #fff6e9 (tema automatico, prefers-color-scheme). Colore per sezione (temaDi):
-  Mondo blu, Cinema arancio, Sport verde, senza sezione viola; giallo solo per la coda.
+  Mondo blu, Italia turchese, Cultura viola, Cinema arancio, Sport verde, Altri neutro; giallo solo per la coda.
   Sui colori pieni il testo è sempre nero (--on); i colori non si usano mai per il testo.
 - In cima a Novità il riquadro grande dell'episodio in corso (heroRow). Toccando una scheda si apre
   la descrizione. Le schede finite sbiadiscono. Icone SVG in ICO.
