@@ -41,6 +41,7 @@ main{padding:8px 16px;max-width:760px;margin:0 auto}
 .ib.pl{background:var(--accent);border-color:var(--accent);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-top:8px}
 .sec{font-size:16px;font-weight:600;margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.sec.primo{margin-top:4px;padding-top:4px;border-top:none}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
 .pc img{width:100%;height:auto;aspect-ratio:1}
 .pc .t{font-weight:600;font-size:14px;margin-top:8px}
@@ -129,6 +130,13 @@ const SEZIONI={
 };
 // scheda "Altro": fuori da I miei podcast e da Novità
 const ALTRO=["globo","globally","altreglob","schermi","taiwan"];
+// temi dei suggerimenti: parole cercate e generi Apple ammessi (1489 News, 1324 Società, 1487 Storia, 1309 Film e TV, 1545 Sport)
+const TEMI={
+  Mondo:{q:["geopolitica","esteri","relazioni internazionali","medio oriente"],gen:["1489","1324","1487"]},
+  Cinema:{q:["cinema","recensioni film","storia del cinema"],gen:["1309"]},
+  Sport:{q:["calcio","tennis","storie di sport"],gen:["1545"]}
+};
+const SUGG={ogni:7*864e5, nuovi:2, max:4, fermo:45*864e5, minEp:10}; // ogni 7 giorni, 2 nuovi per tema, al massimo 4 in attesa
 const SUBS_VER=2; // aumentare quando cambia l'elenco iniziale
 const MAX_EPS=30;
 
@@ -145,6 +153,8 @@ if(store.get("subsVer",1)!==SUBS_VER){ // nuovo elenco iniziale: tengo i podcast
 let prog=store.get("prog",{});     // epId -> {t,dur,done}
 let queue=store.get("queue",[]);   // episodi
 let cache=store.get("cache",{});   // podId -> {ts,title,img,eps,err}
+let sugg=store.get("sugg",{ts:0,list:[]}); // suggerimenti in attesa di risposta
+let scartati=store.get("scartati",["bazaratomico"]); // feed e titoli da non riproporre
 let speed=store.get("speed",1);
 let view="novita", detail=null, current=store.get("current",null);
 
@@ -168,7 +178,7 @@ async function loadFeed(sub){
       fetch(`https://api.spreaker.com/v2/shows/${id}`).then(r=>r.json()),
       fetch(`https://api.spreaker.com/v2/shows/${id}/episodes?limit=${MAX_EPS}&sorting=newest`).then(r=>r.json())]);
     const show=s.response.show;
-    return {title:show.title,img:show.image_original_url||show.image_url,
+    return {title:show.title,img:show.image_original_url||show.image_url,lang:show.language||"",desc:strip(show.description).slice(0,220),
       eps:e.response.items.map(x=>({id:"spk"+x.episode_id,pod:sub.id,podTitle:show.title,title:x.title,
         date:Date.parse(x.published_at.replace(" ","T")+"Z"),dur:Math.round(x.duration/1000),
         url:x.playback_url,img:x.image_url||show.image_url,desc:""}))};
@@ -191,7 +201,7 @@ async function loadFeed(sub){
       img:tag(it,"itunes:image")?.getAttribute("href")||cimg,
       desc:strip(tag(it,"description")?.textContent||tag(it,"itunes:summary")?.textContent).slice(0,220)};
   }).filter(Boolean);
-  return {title,img:cimg,eps};
+  return {title,img:cimg,eps,lang:tag(ch,"language")?.textContent?.trim()||"",desc:strip(tag(ch,"description")?.textContent).slice(0,220)};
 }
 let loading=0;
 async function refreshAll(force){
@@ -203,6 +213,45 @@ async function refreshAll(force){
     catch(e){cache[s.id]={...(cache[s.id]||{eps:[]}),ts:Date.now(),err:"Feed non leggibile ("+e.message+")"}}
     loading--; store.set("cache",cache); render();
   }));
+}
+
+/* ---------- ricerca e suggerimenti ---------- */
+async function itunes(term,limit){
+  const r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=podcast&entity=podcast&country=IT&limit=${limit}`);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return (await r.json()).results.map(x=>{let feed=x.feedUrl||"";const m=feed.match(/spreaker\.com\/show\/(\d+)/);if(m)feed="spreaker:"+m[1];
+    return {title:x.collectionName||"",author:x.artistName||"",feed,img:x.artworkUrl100,gen:x.genreIds||[],last:Date.parse(x.releaseDate)||0,n:x.trackCount||0}});
+}
+const norm=t=>String(t||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const stesso=(a,b)=>a.feed===b.feed||norm(a.title)===norm(b.title);
+const giaVisto=r=>scartati.includes(r.feed)||scartati.includes(norm(r.title))||[...subs,...DEFAULT_SUBS,...sugg.list].some(s=>stesso(s,r));
+function scarta(r){scartati=[...new Set([...scartati,r.feed,norm(r.title)])];store.set("scartati",scartati)}
+const entro=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("troppo lento")),ms))]);
+let suggLoading=false;
+async function updateSugg(){
+  if(suggLoading||Date.now()-sugg.ts<SUGG.ogni)return;
+  suggLoading=true; let ok=true;
+  const mostra=()=>{if(view==="altro"&&!detail)render()};
+  mostra();
+  await Promise.all(Object.entries(TEMI).map(async([tema,{q,gen}])=>{
+    const liste=await Promise.all(q.map(t=>entro(itunes(t,50),15e3).catch(()=>{ok=false;return []})));
+    // alterno le parole cercate, così i primi risultati di ognuna passano avanti
+    const cand=[]; for(let i=0;i<50;i++)for(const l of liste)if(l[i])cand.push(l[i]);
+    let nuovi=0,prove=0;
+    for(const r of cand){
+      if(nuovi>=SUGG.nuovi||prove>=15||sugg.list.filter(s=>s.tema===tema).length>=SUGG.max)break;
+      if(!r.feed||r.n<SUGG.minEp||Date.now()-r.last>SUGG.fermo||!r.gen.some(g=>gen.includes(g))||giaVisto(r))continue;
+      prove++;
+      try{ // solo feed che il browser riesce a leggere, in italiano e ancora attivi
+        const f=await entro(loadFeed({id:"sugg",title:r.title,feed:r.feed}),12e3);
+        if(!/^it/i.test(f.lang)||!f.eps.length||Date.now()-f.eps[0].date>SUGG.fermo||giaVisto(r))continue;
+        sugg.list.push({title:r.title,author:r.author,feed:r.feed,img:r.img,tema,desc:f.desc,last:f.eps[0].date}); nuovi++;
+        store.set("sugg",sugg); mostra();
+      }catch(e){}
+    }
+  }));
+  if(ok)sugg.ts=Date.now(); // se la ricerca non è riuscita riprovo alla prossima apertura
+  store.set("sugg",sugg); suggLoading=false; mostra();
 }
 
 /* ---------- viste ---------- */
@@ -246,12 +295,20 @@ function render(){
       return `<div class="pc" data-a="open" data-id="${esc(s.id)}"><img loading="lazy" src="${esc(c.img||"")}" alt="">
       <div class="t">${esc(c.title||s.title)}</div>
       ${c.err?`<div class="err">Feed non leggibile</div>`:`<div class="s">${c.eps?.[0]?"Ultimo: "+dateTxt(c.eps[0].date):"…"}</div>`}</div>`}).join("")}</div>`;
-    const inSez=Object.values(SEZIONI).flat().concat(ALTRO), liberi=subs.filter(s=>!inSez.includes(s.id));
+    const inSez=Object.values(SEZIONI).flat().concat(ALTRO), liberi=subs.filter(s=>!inSez.includes(s.id)&&!SEZIONI[s.sez]);
     if(view==="altro"){
       const l=subs.filter(s=>ALTRO.includes(s.id));
-      h=st+(l.length?grid(l):`<div class="empty">Nessun podcast qui.</div>`);
+      const prossimi=new Date(sugg.ts+SUGG.ogni).toLocaleDateString("it-IT",{day:"numeric",month:"long"});
+      h=st+`<h2 class="sec primo">Suggeriti per te</h2>`
+        +sugg.list.map(r=>`<div class="ep"><img loading="lazy" src="${esc(r.img)}" alt=""><div class="b"><div class="t">${esc(r.title)}</div>
+          <div class="s">${esc(r.tema)} · ${esc(r.author)} · ultimo: ${dateTxt(r.last)}</div>
+          ${r.desc?`<div class="d">${esc(r.desc)}</div>`:""}
+          <div class="m"><span class="acts"><button class="ib" data-a="scarta" data-feed="${esc(r.feed)}">Scarta</button>
+          <button class="ib pl" data-a="aggiungi" data-feed="${esc(r.feed)}">Aggiungi ai miei</button></span></div></div></div>`).join("")
+        +`<div class="status">${suggLoading?"Cerco nuovi podcast…":sugg.ts?(sugg.list.length?"":"Nessun suggerimento in attesa. ")+"Prossima ricerca: "+prossimi+".":"Ricerca non riuscita: riprovo alla prossima apertura."}</div>`
+        +(l.length?`<h2 class="sec">Altri podcast</h2>`+grid(l):"");
     } else h=st+(liberi.length?grid(liberi):"")+Object.entries(SEZIONI).map(([nome,ids])=>{
-      const l=subs.filter(s=>ids.includes(s.id));
+      const l=subs.filter(s=>ids.includes(s.id)||s.sez===nome);
       return l.length?`<h2 class="sec">${nome}</h2>`+grid(l):""}).join("");
   } else if(view==="coda"){
     h=queue.length?queue.map(e=>epRow(e)).join(""):`<div class="empty">La coda è vuota. Usa “+ Coda” su un episodio.</div>`;
@@ -271,14 +328,19 @@ async function doSearch(term){
   searchQ=term.trim(); if(!searchQ)return;
   $("#sr").innerHTML=`<div class="status">Cerco…</div>`;
   try{
-    const j=await (await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(searchQ)}&media=podcast&entity=podcast&country=IT&limit=15`)).json();
-    searchRes=j.results.map(x=>{let feed=x.feedUrl||"";const m=feed.match(/spreaker\.com\/show\/(\d+)/);if(m)feed="spreaker:"+m[1];
-      return {title:x.collectionName,author:x.artistName,feed,img:x.artworkUrl100}});
+    searchRes=await itunes(searchQ,15);
   }catch(e){searchRes=[];$("#sr").innerHTML=`<div class="status">Ricerca non riuscita.</div>`;return}
   render();
 }
 
 /* ---------- azioni ---------- */
+function segui(title,feed,sez){
+  const s={id:"p"+Date.now(),title,feed,...(sez?{sez}:{})};
+  subs.push(s);store.set("subs",subs);
+  sugg.list=sugg.list.filter(r=>!stesso(r,s));store.set("sugg",sugg);render();
+  loadFeed(s).then(r=>{cache[s.id]={ts:Date.now(),...r,err:null}}).catch(e=>{cache[s.id]={ts:Date.now(),eps:[],err:"Feed non leggibile dal browser"}})
+    .finally(()=>{store.set("cache",cache);render()});
+}
 document.addEventListener("click",ev=>{
   const nb=ev.target.closest("nav button"); if(nb){view=nb.dataset.v;detail=null;render();scrollTo(0,0);return}
   const el=ev.target.closest("[data-a]"); if(!el)return;
@@ -289,11 +351,12 @@ document.addEventListener("click",ev=>{
   else if(a==="open"){detail=id;render();scrollTo(0,0)}
   else if(a==="back"){detail=null;render()}
   else if(a==="refresh"){refreshAll(true)}
-  else if(a==="unsub"){subs=subs.filter(s=>s.id!==id);delete cache[id];store.set("subs",subs);store.set("cache",cache);detail=null;render()}
-  else if(a==="sub"){const feed=el.dataset.feed;const s={id:"p"+Date.now(),title:el.dataset.title,feed};
-    subs.push(s);store.set("subs",subs);render();
-    loadFeed(s).then(r=>{cache[s.id]={ts:Date.now(),...r,err:null}}).catch(e=>{cache[s.id]={ts:Date.now(),eps:[],err:"Feed non leggibile dal browser"}})
-      .finally(()=>{store.set("cache",cache);render()})}
+  else if(a==="unsub"){const via=subs.find(s=>s.id===id);if(via)scarta(via);subs=subs.filter(s=>s.id!==id);delete cache[id];store.set("subs",subs);store.set("cache",cache);detail=null;render()}
+  else if(a==="sub")segui(el.dataset.title,el.dataset.feed);
+  else if(a==="aggiungi"||a==="scarta"){
+    const r=sugg.list.find(x=>x.feed===el.dataset.feed); if(!r)return;
+    if(a==="aggiungi")return segui(r.title,r.feed,r.tema);
+    scarta(r);sugg.list=sugg.list.filter(x=>x!==r);store.set("sugg",sugg);render()}
 });
 
 /* ---------- player ---------- */
@@ -311,6 +374,7 @@ function resumeBack(r){ // secondi da togliere; una volta sola, anche se Chrome 
   store.set("resume",{...r,back:true}); return RESUME_BACK;
 }
 document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")updateSugg();
   if(document.visibilityState!=="visible"||!au.paused||au.ended)return;
   const r=pendingResume(); if(!r)return;
   if(au.readyState>0)au.currentTime=Math.max(0,au.currentTime-resumeBack(r));
@@ -362,7 +426,7 @@ if(current){
   const r=pendingResume(), go=!!r&&!prog[current.id]?.done;
   play(current,go,go?resumeBack(r):0);
 }
-refreshAll(false);
+refreshAll(false).then(updateSugg);
 </script>
 </body>
 </html>
